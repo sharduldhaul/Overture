@@ -1,0 +1,24 @@
+{
+  "agents": {
+    "claude": ["~/.claude"],
+    "codex": ["~/.codex"],
+    "agy": ["~/.gemini/antigravity-cli"]
+  },
+  "projects": [
+    {
+      "name": "Lighthouse",
+      "objective": "Ship the tide-prediction API.",
+      "paths": ["~/dev/lighthouse"],
+      "tasks": [{ "project": "lighthouse" }],
+      "time": [["lighthouse"]]
+    },
+    {
+      "name": "Client dashboard",
+      "objective": "Finance dashboard for a client.",
+      "paths": ["~/work/dashboard", "~/work/dashboard-data"],
+      "repos": ["~/work/dashboard"],
+      "tasks": [{ "project": "work", "tags": ["Dashboard"] }],
+      "time": [["work", "Dashboard"]]
+    }
+  ]
+}
