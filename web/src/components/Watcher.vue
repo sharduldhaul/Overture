@@ -1,5 +1,6 @@
 <script setup>
 // Eyes that follow the pointer, inside a field of dots that scatters and springs back.
+// It wears photochromic glasses: clear in the dark theme, and they darken slowly in the light one.
 // Idea: the eye tracker and particles blocks on bencho.dev. Written for Overture.
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { animate, fit, reducedMotion } from "../motion.js";
@@ -9,7 +10,11 @@ import { play } from "../sound.js";
 const field = ref(null);
 const cube = ref(null);
 const eyes = ref(null);
+const glasses = ref(null);
 const shut = ref(false);
+
+// One lens around 0 0, a little flatter on top, and its frame parts. The other side is its mirror image.
+const LENS = "M-13.5-4.5C-13.5-10.8-9-12.5 0-12.5S13.5-10.8 13.5-4.5C13.5 5.5 8 13.5 0 13.5S-13.5 5.5-13.5-4.5Z";
 
 const REACH = 84;
 const RINGS = 7;
@@ -104,7 +109,10 @@ function step() {
   look.vy = (look.vy + (ty - look.y) * 0.09) * 0.76;
   look.x += look.vx;
   look.y += look.vy;
-  eyes.value.style.transform = `translate(${look.x * 30}px, ${look.y * 28}px)`;
+  // The glasses turn with the head, and the eyes move a little further behind them.
+  const unit = cube.value.clientWidth / 104;
+  eyes.value.style.transform = `translate(${look.x * 23 * unit}px, ${look.y * 26 * unit}px)`;
+  glasses.value.style.transform = `translate(${look.x * 17 * unit}px, ${look.y * 23 * unit}px)`;
   cube.value.style.transform = `perspective(500px) rotateX(${-look.y * 22}deg) rotateY(${look.x * 22}deg)`;
 }
 
@@ -180,7 +188,24 @@ onBeforeUnmount(() => { clearTimeout(timer); cleanup.forEach((stop) => stop()); 
   <div class="watcher">
     <canvas ref="field" aria-hidden="true" />
     <button ref="cube" type="button" class="cube" aria-label="Send a wave through the dots" @click="press" @pointerenter="play('hover')">
-      <span ref="eyes" class="eyes" :class="{ shut }"><i /><i /></span>
+      <span class="face">
+        <span ref="eyes" class="eyes" :class="{ shut }"><i /><i /></span>
+        <svg ref="glasses" viewBox="-46 -46 92 92" aria-hidden="true">
+          <defs>
+            <linearGradient id="lens-tint" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a1013" stop-opacity=".74" /><stop offset="1" stop-color="#7d2a2c" stop-opacity=".3" /></linearGradient>
+            <linearGradient id="lens-metal" gradientUnits="userSpaceOnUse" x1="-30" y1="-14" x2="30" y2="14"><stop class="m1" /><stop class="m2" offset=".5" /><stop class="m1" offset="1" /></linearGradient>
+            <clipPath id="lens-edge"><path :d="LENS" /></clipPath>
+          </defs>
+          <g v-for="side in [-1, 1]" :key="side" :transform="`translate(${side * 17.5} 0)`">
+            <path class="clear" :d="LENS" /><path class="tint" :d="LENS" />
+            <path class="glare" d="M-13 6 1-15h5L-9 12zM-6 13 9-11h2L-3 14z" clip-path="url(#lens-edge)" />
+          </g>
+          <g v-for="layer in ['cast', 'frame']" :key="layer" :class="layer">
+            <path v-for="side in [-1, 1]" :key="side" :transform="`translate(${side * 17.5} 0) scale(${side} 1)`" :d="`${LENS}M13.3-6.5 17-7.5 60-10`" />
+            <path d="M-4.3-4.5Q0-8.5 4.3-4.5" />
+          </g>
+        </svg>
+      </span>
     </button>
   </div>
 </template>
@@ -195,7 +220,16 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 }
 .cube:active { scale: .94; }
 .cube:focus-visible { border-radius: 29%; }
-.eyes { display: flex; gap: 13px; }
-.eyes i { width: 11px; height: 20px; border-radius: 6px; background: var(--ink); transition: scale .09s ease-in-out; }
+.face { --u: calc(var(--cube, 104px) / 104); position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; border-radius: inherit; }
+.face > * { grid-area: 1 / 1; }
+.face svg { width: 100%; height: 100%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.clear { fill: light-dark(rgba(255, 250, 248, .1), rgba(255, 170, 178, .09)); }
+/* Like real ones, they take their time to darken and to clear. */
+.tint { fill: url(#lens-tint); opacity: 0; transition: opacity 1.8s ease-out; } [data-theme=light] .tint { opacity: 1; transition: opacity 2.6s ease-in-out .3s; }
+.glare { fill: #fff; opacity: .13; }
+.frame { stroke: url(#lens-metal); stroke-width: 1.45; } .m1 { stop-color: light-dark(#3b0d10, #d98a92); } .m2 { stop-color: light-dark(#7a2a2d, #ffc4c9); }
+.cast { stroke: #000; stroke-width: 1.45; opacity: .2; transform: translate(.8px, 2.2px); }
+.eyes { display: flex; gap: calc(28 * var(--u)); }
+.eyes i { width: calc(11 * var(--u)); height: calc(19 * var(--u)); border-radius: calc(6 * var(--u)); background: var(--ink); transition: scale .09s ease-in-out; }
 .shut i { scale: 1.15 .08; }
 </style>
