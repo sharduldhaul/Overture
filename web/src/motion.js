@@ -1,3 +1,6 @@
+import { watch } from "vue";
+import { theme } from "./theme.js";
+
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 export const reducedMotion = () => still.matches;
 
@@ -11,8 +14,11 @@ export function animate(draw, fps = 30) {
     last = now;
     draw(now / 1000);
   };
-  if (reducedMotion()) draw(20);
-  else id = requestAnimationFrame(tick);
+  if (reducedMotion()) {
+    draw(20);
+    return watch(theme, () => draw(20));
+  }
+  id = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(id);
 }
 

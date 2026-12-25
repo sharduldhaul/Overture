@@ -45,16 +45,16 @@ function draw() {
   });
   const root = d3.select(svg.value).attr("viewBox", `0 0 ${width} ${HEIGHT + 26}`);
   root.select(".band").attr("opacity", active.value === null ? 0 : 1)
-    .attr("x", step * (active.value ?? 0)).attr("width", step).attr("height", HEIGHT).attr("fill", "rgba(255,228,224,.07)");
+    .attr("x", step * (active.value ?? 0)).attr("width", step).attr("height", HEIGHT).attr("fill", "var(--line)");
   root.select(".dots").selectAll("circle").data(dots, (d) => d.key)
-    .join((enter) => enter.append("circle").attr("r", 0).attr("fill", "#6d5552"), (update) => update, (exit) => exit.remove())
+    .join((enter) => enter.append("circle").attr("r", 0).attr("fill", "var(--dot)"), (update) => update, (exit) => exit.remove())
     .attr("cx", (d) => d.x).attr("cy", (d) => d.y)
-    .transition().duration(reducedMotion() ? 0 : 280).attr("r", (d) => (d.lit ? 2.9 : 2.2)).attr("fill", (d) => (d.lit ? "#e5383f" : "#6d5552"));
-  root.select(".base").attr("x2", width).attr("y1", HEIGHT + 2).attr("y2", HEIGHT + 2).attr("stroke", "rgba(255,228,224,.16)");
+    .transition().duration(reducedMotion() ? 0 : 280).attr("r", (d) => (d.lit ? 2.9 : 2.2)).attr("fill", (d) => (d.lit ? "var(--red)" : "var(--dot)"));
+  root.select(".base").attr("x2", width).attr("y1", HEIGHT + 2).attr("y2", HEIGHT + 2).attr("stroke", "var(--faint)");
   const weeks = props.days.map((d, i) => ({ d, i }))
     .filter(({ d, i }) => new Date(`${d}T00:00:00`).getDay() === 1 && width - step * i > 44);
   root.select(".weeks").selectAll("text").data(weeks, (w) => w.d).join("text")
-    .attr("x", (w) => step * w.i).attr("y", HEIGHT + 20).attr("fill", "#a39592").attr("font-size", 11).text((w) => day(w.d));
+    .attr("x", (w) => step * w.i).attr("y", HEIGHT + 20).attr("fill", "var(--soft)").attr("font-size", 11).text((w) => day(w.d));
 }
 
 function point(e) {

@@ -55,7 +55,7 @@ function draw() {
     });
   });
   const radius = [0.8, 2.1, 2.9];
-  const fill = ["#4a3a3a", "#6d5552", "#e5383f"];
+  const fill = ["var(--faint)", "var(--dot)", "var(--red)"];
   root.select(".dots").selectAll("circle").data(dots, (d) => d.key)
     .join((enter) => enter.append("circle").attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", 0).attr("fill", fill[0]))
     .transition().duration(reducedMotion() ? 0 : 320).ease(d3.easeCubicOut)
@@ -83,11 +83,11 @@ function draw() {
 onMounted(() => {
   const ticks = [["00", 0, -1], ["25", 1, 0], ["50", 0, 1], ["75", -1, 0]];
   const marks = d3.select(svg.value).select(".ticks").selectAll("g").data(ticks).join("g");
-  marks.append("line").attr("stroke", "#8d7d7a")
+  marks.append("line").attr("stroke", "var(--soft)")
     .attr("x1", (d) => d[1] * (OUTER + 14)).attr("x2", (d) => d[1] * (OUTER + 20))
     .attr("y1", (d) => d[2] * (OUTER + 14)).attr("y2", (d) => d[2] * (OUTER + 20));
   marks.append("text").text((d) => d[0]).attr("text-anchor", "middle").attr("dominant-baseline", "central")
-    .attr("fill", "#a39592").attr("font-size", 11)
+    .attr("fill", "var(--soft)").attr("font-size", 11)
     .attr("x", (d) => d[1] * (OUTER + 31)).attr("y", (d) => d[2] * (OUTER + 31));
   draw();
 });
@@ -98,7 +98,7 @@ watch(() => [props.items, props.selected], draw);
   <div class="ring">
     <svg ref="svg" viewBox="-208 -208 416 416" role="img"
       :aria-label="current ? `${current.name}: ${share.toFixed(1)} percent, ${format(current.value)}` : 'Share by project'">
-      <g class="dots" /><path class="outline" fill="#e5383f" /><g class="ticks" /><g class="hits" />
+      <g class="dots" /><path class="outline" fill="var(--red)" /><g class="ticks" /><g class="hits" />
     </svg>
     <div v-if="current" class="centre" aria-hidden="true">
       <span class="name">{{ current.name }}</span>

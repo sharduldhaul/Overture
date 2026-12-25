@@ -63,7 +63,7 @@ function toggle() {
 ol { position: relative; isolation: isolate; transition: height .5s cubic-bezier(.2, .9, .3, 1); }
 li {
   position: absolute; inset: 0 0 auto; height: 66px; display: flex; align-items: center; gap: 13px; padding: 0 17px;
-  background: #171011; border: 1px solid var(--line); border-radius: 18px; transform-origin: top;
+  background: light-dark(#f6eae8, #171011); border: 1px solid var(--line); border-radius: 18px; transform-origin: top;
   transition: transform .6s var(--spring), opacity .25s;
 }
 li.deep > * { opacity: 0; } li > * { transition: opacity .2s; }

@@ -40,7 +40,7 @@ function toggle() {
 </template>
 
 <style scoped>
-.tray { --ease: cubic-bezier(.3, .8, .3, 1); --open: min(360px, 100vw - 32px); position: fixed; right: 22px; bottom: 22px; z-index: 15; width: var(--open); padding: 7px; border-radius: 24px; transition: width .45s var(--ease); background: rgba(9, 5, 6, .86); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.tray { --ease: cubic-bezier(.3, .8, .3, 1); --open: min(360px, 100vw - 32px); position: fixed; right: 22px; bottom: 22px; z-index: 15; width: var(--open); padding: 7px; border-radius: 24px; transition: width .45s var(--ease); background: light-dark(rgba(246, 234, 232, .9), rgba(9, 5, 6, .86)); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .tray.quiet:not(:has(.check)) { width: 236px; }
 ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-bottom: 6px; }
 .fold { display: grid; grid-template-rows: 1fr; justify-items: end; overflow: hidden; border-radius: 17px 17px 0 0; transition: grid-template-rows .45s var(--ease); }
@@ -48,7 +48,7 @@ ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-bot
 .fold li { transition: opacity .3s ease-out, transform .45s var(--ease); transition-delay: calc(var(--i) * 35ms); }
 .quiet .fold { grid-template-rows: 0fr; } .quiet .fold ul { padding: 0; overflow: hidden; }
 .quiet .fold li { opacity: 0; transform: translateY(14px); transition-delay: 0s; transition-duration: .16s, .45s; }
-li { background: #1a1213; border-radius: 17px; padding: 11px 13px; }
+li { background: light-dark(#ead2cf, #1a1213); border-radius: 17px; padding: 11px 13px; }
 li a { display: flex; align-items: center; gap: 12px; }
 li div { min-width: 0; flex: 1; }
 strong { font-weight: 500; display: block; } em { font-style: normal; color: var(--soft); font-size: 12px; margin-left: 4px; }
@@ -56,12 +56,12 @@ li p { color: var(--soft); font-size: 13px; } li a p { overflow: hidden; text-ov
 time { color: var(--soft); font-size: 12px; align-self: start; margin-top: 2px; white-space: nowrap; }
 .check { border: 1px solid var(--blood); }
 .face { width: 34px; height: 34px; flex: none; display: flex; justify-content: center; align-items: center; gap: 4px; border-radius: 12px; background: var(--red); }
-.face.codex { border-radius: 50%; background: #eadfdb; } .face.agy { border-radius: 60% 40% 55% 45%; background: #8c5a57; }
-.face i { width: 4px; height: 9px; border-radius: 3px; background: #140607; rotate: 10deg; }
-button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 11px 10px 14px; border-radius: 17px; background: #1a1213; font-weight: 500; }
+.face.codex { border-radius: 50%; background: light-dark(#5c3937, #eadfdb); } .face.agy { border-radius: 60% 40% 55% 45%; background: light-dark(#a96f6b, #8c5a57); }
+.face.codex i { background: light-dark(#e7cfcc, #140607); } .face i { width: 4px; height: 9px; border-radius: 3px; background: #140607; rotate: 10deg; }
+button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 11px 10px 14px; border-radius: 17px; background: light-dark(#ead2cf, #1a1213); font-weight: 500; }
 button small { white-space: nowrap; color: var(--soft); font-weight: 400; font-size: 13px; }
-b { margin-left: auto; width: 44px; height: 26px; border-radius: 13px; background: #3b2b2c; position: relative; transition: background .25s; }
-b::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: translate .3s var(--ease); }
+b { margin-left: auto; width: 44px; height: 26px; border-radius: 13px; background: light-dark(#cbb4b1, #3b2b2c); position: relative; transition: background .25s; }
+b::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--pale); transition: translate .3s var(--ease); }
 [aria-checked=true] b { background: var(--red); } [aria-checked=true] b::after { translate: 18px; }
 @media (max-width: 640px) { .tray { right: 16px; bottom: 16px; max-height: 70dvh; overflow: auto; }
   .tray.quiet:not(:has(.check)) { width: 158px; } .quiet button small { display: none; } }

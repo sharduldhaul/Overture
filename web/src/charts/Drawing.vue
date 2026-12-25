@@ -9,8 +9,8 @@ const svg = ref(null);
 const image = ref("");
 const note = ref("");
 
-const STROKE = "#b9a8a5";
-const FILL = "#2b1213";
+const STROKE = "light-dark(#7e5956, #b9a8a5)";
+const FILL = "light-dark(#dbc4c1, #2b1213)";
 
 /** Outer edges of an element, before rotation. */
 function edges(e) {
@@ -40,7 +40,7 @@ function drawElement(e) {
   } else if (e.type === "text") {
     const line = (e.lineHeight || 1.25) * e.fontSize;
     const [anchor, x] = { center: ["middle", e.x + e.width / 2], right: ["end", x1] }[e.textAlign] ?? ["start", e.x];
-    g.append("text").attr("fill", "#f4ecea").attr("font-size", e.fontSize).attr("text-anchor", anchor)
+    g.append("text").attr("fill", "var(--ink)").attr("font-size", e.fontSize).attr("text-anchor", anchor)
       .selectAll("tspan").data((e.text || "").split("\n")).join("tspan")
       .attr("x", x).attr("y", (_, i) => e.y + e.fontSize * 0.95 + i * line).text((t) => t);
   } else if (e.points?.length > 1) {
@@ -94,7 +94,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.drawing { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; background: radial-gradient(rgba(255, 228, 224, .09) 1px, transparent 1.2px) 0 0 / 14px 14px; }
+.drawing { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; background: radial-gradient(light-dark(rgba(65, 16, 16, .112), rgba(255, 228, 224, .09)) 1px, transparent 1.2px) 0 0 / 14px 14px; }
 svg, img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
 svg :deep(text) { font-family: "Geist Variable", sans-serif; }
 </style>

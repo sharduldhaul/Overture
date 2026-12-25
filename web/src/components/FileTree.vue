@@ -41,13 +41,13 @@ button { display: flex; align-items: center; gap: 7px; max-width: 100%; padding:
 button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button:hover:not(:disabled), button[aria-expanded=true] { color: var(--ink); }
 button:disabled { opacity: .5; cursor: var(--arrow); }
-.on { color: var(--ink); background: rgba(138, 10, 18, .5); }
+.on { color: var(--ink); background: light-dark(rgba(181, 18, 27, .16), rgba(138, 10, 18, .5)); }
 svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 [aria-expanded=true] > svg { stroke: var(--red); }
-.over > button { color: var(--ink); background: rgba(138, 10, 18, .5); box-shadow: 0 0 0 1px var(--red); }
+.over > button { color: var(--ink); background: light-dark(rgba(181, 18, 27, .16), rgba(138, 10, 18, .5)); box-shadow: 0 0 0 1px var(--red); }
 ul { position: relative; margin-left: 12px; padding-left: 9px; animation: unfold .28s ease-out; }
 ul::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 1px; background: var(--line); transition: background .3s; }
-ul:hover::before { background: rgba(229, 56, 63, .45); }
+ul:hover::before { background: light-dark(rgba(196, 22, 31, .383), rgba(229, 56, 63, .45)); }
 .none { font-size: 13px; color: var(--soft); opacity: .7; padding: 4px 8px; }
 @keyframes unfold { from { opacity: 0; transform: translateY(-5px); } }
 </style>

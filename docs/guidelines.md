@@ -7,6 +7,7 @@ How Overture should look, behave and be built. Add to this file as decisions are
 - **Minimal.** Each page answers one question and holds only what it needs for that.
 - **Judge every change as the person using it.** The common action should take the fewest steps.
 - **Black for the most part, with blood red.** Red marks the thing that matters now: the selection, the running item, the next action.
+- **Two themes.** Dark is the default. Write each colour as `light-dark(light, dark)`, and check new screens in both.
 - **One hue in charts.** Use brightness, position and labels to tell things apart.
 - **Slow and calm motion.** Backgrounds drift slowly behind frosted glass. Ripples travel outward and fade; they never bounce back.
 - **Nothing may lag.** The mouse pointer is a plain arrow image set in CSS: white, and red over links. It keeps one angle. The pointer, typing and scrolling respond at once. Animate around them.
@@ -20,6 +21,7 @@ How Overture should look, behave and be built. Add to this file as decisions are
 |---|---|
 | [Inspira UI](https://inspira-ui.com) Fey cards, flip card, direction-aware hover | Project deck and grid |
 | Inspira UI video text, neural background, ripple | Home page |
+| "Dark mode toggle" by Camden (Designownow) | Theme switch around the plus button |
 | Inspira UI sparkles, lamp, screw text | Project names |
 | Inspira UI stars | Activity page |
 | Inspira UI interactive hover button, ripple button | Buttons and switches |

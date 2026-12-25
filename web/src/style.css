@@ -1,22 +1,25 @@
 :root {
+  /* Every colour that changes with the theme is written light-dark(light, dark). */
   color-scheme: dark;
-  --black: #050304; --ink: #f4ecea; --soft: #a39592; --faint: #4a3a3a;
-  --blood: #8a0a12; --red: #e5383f; --line: rgba(255, 228, 224, .1); --glass: rgba(20, 11, 12, .62);
+  --black: light-dark(#e8d1cd, #050304); --ink: light-dark(#210505, #f4ecea); --soft: light-dark(#643a38, #a39592); --faint: light-dark(#cbb4b1, #4a3a3a);
+  --blood: light-dark(#a30f19, #8a0a12); --red: light-dark(#b0111b, #e5383f); --line: light-dark(rgba(65, 16, 16, .14), rgba(255, 228, 224, .1)); --glass: light-dark(rgba(246, 234, 232, .7), rgba(20, 11, 12, .62));
+  --dot: light-dark(#c0847f, #6d5552); --pale: #f4ecea; /* words and knobs on blood red, in both themes */
   --mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
   --spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
 }
+:root[data-theme=light] { color-scheme: light; scrollbar-color: var(--dot) transparent; }
 * { box-sizing: border-box; margin: 0; }
 /* A fixed arrow that the system draws itself, red over anything that can be pressed. */
 :root {
   --arrow: image-set(url("./cursors/arrow.png") 1x, url("./cursors/arrow-2x.png") 2x) 4 4, default;
   --hand: image-set(url("./cursors/link.png") 1x, url("./cursors/link-2x.png") 2x) 4 4, pointer;
 }
-html { background: #000; cursor: var(--arrow); }
+html { background: light-dark(#e8d0cc, #000); cursor: var(--arrow); }
 a, button, summary, [role=option] { cursor: var(--hand); }
 pre, .prose, .excalidraw { cursor: auto; }
 body {
   color: var(--ink); font: 400 15px/1.5 "Geist Variable", "Helvetica Neue", sans-serif; letter-spacing: -.006em;
-  min-height: 100dvh; background: linear-gradient(156deg, #1a0a0b, #0c0606 42%, #000 72%) fixed;
+  min-height: 100dvh; background: linear-gradient(156deg, light-dark(#efd9d6, #1a0a0b), light-dark(#e8d0cc, #0c0606) 42%, light-dark(#dfc1bd, #000) 72%) fixed;
 }
 ul, ol { list-style: none; padding: 0; }
 a { color: inherit; text-decoration: none; }
@@ -27,7 +30,7 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.03em; text-wrap: balance; }
 h2 { font-size: 22px; }
 .soft { color: var(--soft); }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
-.page { max-width: 1120px; margin: 0 auto; padding: 112px 24px 140px; position: relative; }
+.page { max-width: 1120px; margin: 0 auto; padding: 112px 24px 170px; position: relative; }
 .glass { background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .empty { color: var(--soft); padding: 32px 0; }
@@ -38,6 +41,8 @@ table { border-collapse: collapse; margin-top: 12px; font-size: 14px; }
 th, td { font-weight: 400; text-align: right; padding: 5px 22px 5px 0; border-bottom: 1px solid var(--line); }
 th { color: var(--soft); } th:first-child, td:first-child { text-align: left; }
 svg text { font-family: var(--mono); }
+/* Changing the theme fades the whole page at once; the switch itself keeps moving. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
 @media (max-width: 640px) { .page { padding: 92px 18px 150px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }

@@ -1,0 +1,1 @@
+export{B as decodePngMetadata,z as encodePngMetadata}from"./excalidraw-BY6Ntkqh.js";

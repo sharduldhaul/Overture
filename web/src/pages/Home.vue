@@ -1,9 +1,8 @@
 <script setup>
 import { computed } from "vue";
 import NeuralBackground from "../components/NeuralBackground.vue";
-import RippleCard from "../components/RippleCard.vue";
+import OrbitMenu from "../components/OrbitMenu.vue";
 import TitleText from "../components/TitleText.vue";
-import Watcher from "../components/Watcher.vue";
 import TaskMarquee from "../components/TaskMarquee.vue";
 import { activeCount, focus, hours, plural, store } from "../store.js";
 
@@ -17,10 +16,9 @@ const places = computed(() => [
 <template>
   <div class="screen">
     <NeuralBackground />
-    <div class="home">
+    <div class="home" :class="{ aside: !focus }">
       <TitleText text="Overture" class="title" />
-      <Watcher class="middle" />
-      <nav aria-label="Pages" :class="{ aside: !focus }"><RippleCard v-for="place in places" :key="place.to" v-bind="place" /></nav>
+      <OrbitMenu :places="places" />
     </div>
     <TaskMarquee v-if="!focus" />
   </div>
@@ -29,16 +27,12 @@ const places = computed(() => [
 <style scoped>
 .screen { overflow-x: clip; }
 .home {
-  position: relative; min-height: 100dvh; max-width: 1040px; margin: 0 auto; padding: 60px 24px 104px;
-  display: grid; grid-template-rows: auto minmax(250px, 1fr) auto; justify-items: center; gap: 12px;
+  position: relative; min-height: 100dvh; max-width: 1040px; margin: 0 auto; padding: 44px 0 72px;
+  display: grid; grid-template-rows: auto 1fr; place-items: center; gap: 12px; transition: translate .45s cubic-bezier(.3, .8, .3, 1);
 }
-.title { max-width: 860px; }
-.middle { max-width: 520px; }
-nav { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; transition: padding .45s cubic-bezier(.3, .8, .3, 1), gap .45s cubic-bezier(.3, .8, .3, 1); }
+.title { max-width: 860px; padding: 0 18px; }
+.title :deep(.fill) { height: clamp(84px, min(15vw, 22dvh), 176px); }
 /* Make room for the open updates panel in the corner. */
-@media (min-width: 1100px) { .aside { padding-right: max(0px, 900px - 50vw); gap: 24px; } }
-@media (max-width: 760px) {
-  .home { padding: 64px 18px 96px; }
-  nav { grid-template-columns: 1fr; gap: 12px; max-width: 460px; }
-}
+@media (min-width: 1100px) { .aside { translate: calc(-1 * max(0px, 402px + min((78dvh - 150px) * .645, 312px) - 50vw)); } }
+@media (max-width: 760px) { .home { padding: 64px 0 112px; } }
 </style>

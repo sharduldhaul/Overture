@@ -95,7 +95,7 @@ h1 { font-size: clamp(34px, 5vw, 50px); line-height: 1.1; margin-bottom: 8px; }
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 72px; align-items: center; margin: 44px 0 56px; }
 .split button { display: grid; grid-template-columns: 1fr auto 62px; gap: 18px; width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px; color: var(--soft); transition: background .2s, color .2s; }
 .split button .num { text-align: right; font-size: 14px; }
-.split button.on { background: rgba(255, 228, 224, .07); color: var(--ink); }
+.split button.on { background: light-dark(rgba(65, 16, 16, .088), rgba(255, 228, 224, .07)); color: var(--ink); }
 .value { opacity: .75; }
 .folders { margin-top: 56px; font-size: 14px; }
 .folders p { margin: 10px 0; }

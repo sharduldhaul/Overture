@@ -39,12 +39,12 @@ function draw() {
   const size = d3.scaleSqrt([0, d3.max(props.days, (_, i) => steps(i)) || 1], [2.2, 8]);
   const cells = d3.select(grid.value).selectAll("svg").data(props.days.map((_, i) => i));
   cells.attr("viewBox", "0 0 48 22").selectAll(".agent").data((i) => (steps(i) ? [i] : [])).join((enter) => enter.append("circle").attr("class", "agent").attr("r", 0))
-    .attr("cx", 9).attr("cy", 12).attr("fill", "#e5383f")
+    .attr("cx", 9).attr("cy", 12).attr("fill", "var(--red)")
     .transition().duration(reducedMotion() ? 0 : 420).delay((i) => (reducedMotion() ? 0 : i * 9)).ease(d3.easeCubicOut).attr("r", (i) => size(steps(i)));
   cells.selectAll(".hour").data((i) => {
     const h = props.project.hours[i];
     return d3.range(h > 0 ? Math.min(10, Math.max(1, Math.round(h / unit.value))) : 0);
-  }).join("circle").attr("class", "hour").attr("r", 1.7).attr("fill", "#d9cbc8")
+  }).join("circle").attr("class", "hour").attr("r", 1.7).attr("fill", "light-dark(#7e5956, #d9cbc8)")
     .attr("cx", (k) => 23 + (k % 5) * 5.3).attr("cy", (k) => 15 - Math.floor(k / 5) * 5.6);
 }
 
@@ -105,13 +105,13 @@ watch(() => props.project, draw, { flush: "post" });
 <style scoped>
 .calendar { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 36px; align-items: start; }
 .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-.days button { display: grid; justify-items: center; padding: 9px 4px 8px; border: 1px solid var(--line); border-radius: 16px; background: rgba(8, 4, 5, .6); transition: scale .45s var(--spring), background .25s, border-color .25s; }
+.days button { display: grid; justify-items: center; padding: 9px 4px 8px; border: 1px solid var(--line); border-radius: 16px; background: light-dark(rgba(246, 234, 232, .72), rgba(8, 4, 5, .6)); transition: scale .45s var(--spring), background .25s, border-color .25s; }
 .days button:hover { scale: 1.07; } .days button:active { scale: .92; transition-duration: .1s; } .days button:focus-visible { border-radius: 16px; }
 .days small { font-size: 11.5px; color: var(--soft); } .days strong { font-weight: 500; font-size: 16px; line-height: 1.35; white-space: nowrap; letter-spacing: -.03em; }
 .days svg { width: min(48px, 100%); height: 22px; }
-.days .idle { opacity: .55; } .days .on { opacity: 1; background: rgba(138, 10, 18, .5); border-color: rgba(229, 56, 63, .6); } .on small { color: #d8c4c1; }
+.days .idle { opacity: .55; } .days .on { opacity: 1; background: light-dark(rgba(181, 18, 27, .16), rgba(138, 10, 18, .5)); border-color: light-dark(rgba(196, 22, 31, .51), rgba(229, 56, 63, .6)); } .on small { color: light-dark(#684441, #d8c4c1); }
 .tip-line { margin-top: 14px; }
-.detail { overflow: hidden; border: 1px solid var(--line); border-radius: 26px; background: rgba(5, 3, 4, .72); transition: height .5s cubic-bezier(.3, .8, .3, 1); box-sizing: content-box; }
+.detail { overflow: hidden; border: 1px solid var(--line); border-radius: 26px; background: light-dark(rgba(246, 234, 232, .8), rgba(5, 3, 4, .72)); transition: height .5s cubic-bezier(.3, .8, .3, 1); box-sizing: content-box; }
 .inside { padding: 22px 24px 24px; }
 h3 { display: grid; font-size: 24px; margin-bottom: 4px; } h3 span { grid-area: 1 / 1; }
 .morph-enter-active, .morph-leave-active { transition: filter .4s, opacity .4s; } .morph-enter-from, .morph-leave-to { filter: blur(11px); opacity: 0; }

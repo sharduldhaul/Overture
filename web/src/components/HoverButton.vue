@@ -16,10 +16,10 @@ defineProps({ text: { type: String, required: true } });
 </template>
 
 <style scoped>
-button { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 99px; padding: 11px 26px 11px 42px; font-weight: 500; background: #0b0607; }
+button { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 99px; padding: 11px 26px 11px 42px; font-weight: 500; background: light-dark(#f6eae8, #0b0607); }
 i { position: absolute; left: 20px; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--red); transition: scale .45s ease, background .45s; }
 span { display: inline-block; white-space: nowrap; transition: translate .3s, opacity .3s; position: relative; }
-.lit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; translate: 48px; opacity: 0; }
+.lit { color: var(--pale); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; translate: 48px; opacity: 0; }
 button:hover i, button:focus-visible i { scale: 90; background: var(--blood); }
 button:hover .rest, button:focus-visible .rest { translate: 48px; opacity: 0; }
 button:hover .lit, button:focus-visible .lit { translate: 0; opacity: 1; }

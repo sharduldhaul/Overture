@@ -44,10 +44,10 @@ function leave() {
 .lean { transform-style: preserve-3d; transform: rotateY(calc(var(--x) * 13deg)) rotateX(calc(var(--y) * -13deg)); transition: transform .25s ease-out; }
 .turn { position: relative; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, .8, .3, 1); }
 .face {
-  position: absolute; inset: 0; overflow: hidden; border-radius: 22px; background: #020101; border: 1px solid var(--line);
+  position: absolute; inset: 0; overflow: hidden; border-radius: 22px; background: light-dark(#f6eae8, #020101); border: 1px solid var(--line);
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-.back { background: linear-gradient(160deg, #2a0709, #0a0304 70%); border-color: rgba(229, 56, 63, .35); }
+.back { background: linear-gradient(160deg, light-dark(#dcc5c2, #2a0709), light-dark(#f6eae8, #0a0304) 70%); border-color: light-dark(rgba(196, 22, 31, .297), rgba(229, 56, 63, .35)); }
 .from-left { --turn: rotateY(180deg); } .from-right { --turn: rotateY(-180deg); }
 .from-top { --turn: rotateX(-180deg); } .from-bottom { --turn: rotateX(180deg); }
 .back { transform: var(--turn); }

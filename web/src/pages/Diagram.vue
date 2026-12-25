@@ -128,19 +128,28 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.editor { position: fixed; inset: 0; display: flex; flex-direction: column; background: #000; }
+.editor { position: fixed; inset: 0; display: flex; flex-direction: column; background: light-dark(#f6eae8, #000); }
 header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 11px 18px; border-bottom: 1px solid var(--line); }
 header a { display: flex; align-items: center; gap: 9px; color: var(--soft); min-width: 0; white-space: nowrap; overflow: hidden; } header a:hover { color: var(--ink); }
 h1 { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 header p { text-align: right; color: var(--soft); font-size: 13.5px; } .bad { color: var(--red); }
-.problem { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; padding: 10px 18px; background: #2a0709; }
-.problem button { padding: 5px 13px; border: 1px solid rgba(255, 228, 224, .3); border-radius: 99px; font-size: 14px; } .problem button:hover { border-color: var(--red); }
+.problem { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 14px; padding: 10px 18px; background: light-dark(#dcc5c2, #2a0709); }
+.problem button { padding: 5px 13px; border: 1px solid light-dark(rgba(65, 16, 16, .375), rgba(255, 228, 224, .3)); border-radius: 99px; font-size: 14px; } .problem button:hover { border-color: var(--red); }
 .canvas { flex: 1; min-height: 0; }
 img { flex: 1; min-height: 0; object-fit: contain; padding: 24px; }
 .canvas :deep(.excalidraw.theme--dark) {
   --color-primary: #ff8d8f; --color-primary-darker: #ff7a7d; --color-primary-darkest: #ffb1b1; --color-primary-hover: #ffa2a3; --color-primary-light: #4d0b10;
   --color-surface-primary-container: #5c0d13; --color-on-primary-container: #ffe2e0; --color-selection: #ff7a7d; --color-brand-hover: #ffa2a3; --color-brand-active: #ff7a7d;
   --island-bg-color: #140b0c; --color-surface-lowest: #140b0c; --color-surface-low: #1d1112; --color-surface-mid: #241617; --color-surface-high: #2c1b1c; --popup-bg-color: #140b0c;
-  --default-bg-color: #0a0506; --ui-font: "Geist Variable", sans-serif;
+  --default-bg-color: #0a0506;
 }
+.canvas :deep(.excalidraw:not(.theme--dark)) {
+  --color-primary: #a30f19; --color-primary-darker: #8a0a12; --color-primary-darkest: #6e060d; --color-primary-hover: #8a0a12; --color-primary-light: #dcc5c2;
+  --color-surface-primary-container: #dcc5c2; --color-on-primary-container: #5a070c; --color-selection: #c4161f; --color-brand-hover: #8a0a12; --color-brand-active: #6e060d;
+  --color-surface-lowest: #f6eae8; --color-surface-low: #e6cfcc; --color-surface-mid: #e1cac6; --color-surface-high: #d8c1be; --island-bg-color: #f6eae8;
+}
+/* The light theme shows a white drawing on blush. The file keeps its own colours. */
+.canvas :deep(.excalidraw:not(.theme--dark)) { background: #f7eae7; }
+.canvas :deep(.excalidraw:not(.theme--dark) canvas) { mix-blend-mode: multiply; }
+.canvas :deep(.excalidraw) { --ui-font: "Geist Variable", sans-serif; }
 </style>

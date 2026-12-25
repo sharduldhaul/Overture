@@ -38,7 +38,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frameId));
 </template>
 
 <style scoped>
-.peek { position: absolute; inset: 0; overflow: hidden; border-radius: 13px; border: 1px solid rgba(255, 228, 224, .14); background: linear-gradient(#0d0506, #020101); pointer-events: none; animation: pop .5s cubic-bezier(.2, .9, .3, 1.15); transform-origin: center bottom; }
+.peek { position: absolute; inset: 0; overflow: hidden; border-radius: 13px; border: 1px solid light-dark(rgba(65, 16, 16, .175), rgba(255, 228, 224, .14)); background: linear-gradient(light-dark(#f6eae8, #0d0506), light-dark(#f6eae8, #020101)); pointer-events: none; animation: pop .5s cubic-bezier(.2, .9, .3, 1.15); transform-origin: center bottom; }
 .scale { display: block; transform-origin: 0 0; }
 .sheet { display: block; margin-top: -26px; }
 @keyframes pop { from { opacity: 0; transform: scale(.6) translateY(18px); } }

@@ -2,6 +2,7 @@
 import { Excalidraw, MainMenu, hashElementsVersion, serializeAsJSON } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
 import { createElement as h } from "react";
+import { theme } from "./theme.js";
 import { createRoot } from "react-dom/client";
 
 const { DefaultItems } = MainMenu;
@@ -21,7 +22,7 @@ export function openEditor(element, { scene, name, onEdit }) {
     excalidrawAPI(api) {
       if (scene.elements.length) setTimeout(() => api.scrollToContent(undefined, { fitToContent: true }), 60);
     },
-    name, theme: "dark", autoFocus: true, aiEnabled: false,
+    name, theme: theme.value, autoFocus: true, aiEnabled: false,
     UIOptions: { canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false } },
     onChange(elements, appState, files) {
       const mark = `${hashElementsVersion(elements)} ${appState.viewBackgroundColor} ${Object.keys(files).length}`;

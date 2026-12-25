@@ -80,4 +80,6 @@ h1 { width: 100%; }
 }
 .ready { opacity: 1; }
 canvas { display: block; width: 100%; height: 100%; }
+/* Multiplied with red, the shader's pale highlights stay readable on the light theme. */
+[data-theme=light] .fill { background: #d63a44; } [data-theme=light] canvas { mix-blend-mode: multiply; }
 </style>

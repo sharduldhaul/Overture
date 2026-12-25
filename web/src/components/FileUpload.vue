@@ -117,19 +117,19 @@ defineExpose({ take });
 
 <style scoped>
 .upload { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.zone { position: relative; width: 100%; min-height: 220px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 26px 20px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: rgba(5, 3, 4, .62); transition: border-color .25s, background .25s; }
-.zone:hover, .zone:focus-visible, .over { border-color: rgba(229, 56, 63, .6); } .zone:focus-visible { border-radius: 18px; } .over { background: #1b0608; }
+.zone { position: relative; width: 100%; min-height: 220px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 26px 20px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: light-dark(rgba(246, 234, 232, .78), rgba(5, 3, 4, .62)); transition: border-color .25s, background .25s; }
+.zone:hover, .zone:focus-visible, .over { border-color: light-dark(rgba(196, 22, 31, .51), rgba(229, 56, 63, .6)); } .zone:focus-visible { border-radius: 18px; } .over { background: light-dark(#e6cfcc, #1b0608); }
 .zone > * { pointer-events: none; } .zone > :not(.squares) { position: relative; }
-.squares { position: absolute; inset: 0; background: conic-gradient(from 90deg at 1px 1px, transparent 90deg, rgba(255, 228, 224, .07) 0) 50% 50% / 34px 34px; mask-image: radial-gradient(ellipse at center, #000, transparent 72%); -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 72%); }
+.squares { position: absolute; inset: 0; background: conic-gradient(from 90deg at 1px 1px, transparent 90deg, light-dark(rgba(65, 16, 16, .088), rgba(255, 228, 224, .07)) 0) 50% 50% / 34px 34px; mask-image: radial-gradient(ellipse at center, #000, transparent 72%); -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 72%); }
 .tile { width: 76px; height: 76px; margin-bottom: 18px; }
 .tile i { position: absolute; inset: 0; border: 1px dashed var(--red); border-radius: 14px; opacity: 0; transition: opacity .3s; }
-.tile svg { width: 100%; height: 100%; padding: 25px; border-radius: 14px; background: #1f1112; box-shadow: 0 12px 34px rgba(0, 0, 0, .55); fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: translate .5s var(--spring); position: relative; display: block; }
+.tile svg { width: 100%; height: 100%; padding: 25px; border-radius: 14px; background: light-dark(#f6eae8, #1f1112); box-shadow: 0 12px 34px light-dark(rgba(87, 40, 38, .18), rgba(0, 0, 0, .55)); fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: translate .5s var(--spring); position: relative; display: block; }
 .zone:is(:hover, :focus-visible, .over) .tile i { opacity: 1; } .zone:is(:hover, :focus-visible, .over) .tile svg { translate: 13px -13px; }
 strong { font-weight: 500; font-size: 16px; } .zone .soft { font-size: 13.5px; overflow-wrap: anywhere; }
 ul { display: grid; gap: 6px; max-height: 250px; overflow: auto; }
-li { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 10px 15px; border-radius: 14px; background: #120a0b; border: 1px solid var(--line); }
+li { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 10px 15px; border-radius: 14px; background: light-dark(#f6eae8, #120a0b); border: 1px solid var(--line); }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } li .num { font-size: 12.5px; padding-top: 2px; }
-.note { grid-column: 1 / -1; font-size: 13px; color: var(--soft); display: flex; justify-content: space-between; gap: 12px; } .taken .note, .failed .note { color: #ff8d90; }
+.note { grid-column: 1 / -1; font-size: 13px; color: var(--soft); display: flex; justify-content: space-between; gap: 12px; } .taken .note, .failed .note { color: light-dark(#b5121b, #ff8d90); }
 .note button { color: var(--ink); border-bottom: 1px solid var(--red); }
 b { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--red); transform-origin: left; transform: scaleX(0); opacity: 0; transition: transform .5s, opacity .5s .4s; }
 .busy b { opacity: 1; transform: scaleX(.6); } .done b { transform: scaleX(1); }

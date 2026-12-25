@@ -56,7 +56,7 @@ li { height: 410px; animation: rise .6s backwards; animation-delay: calc(var(--i
 a { display: block; height: 100%; border-radius: 22px; }
 a:focus-visible { border-radius: 22px; }
 .front, .rear { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 22px; }
-.front { background: linear-gradient(#020101 12%, rgba(2, 1, 1, .72) 30%, transparent 48%, transparent 74%, rgba(2, 1, 1, .9) 88%); }
+.front { background: linear-gradient(light-dark(#f6eae8, #020101) 12%, light-dark(rgba(246, 234, 232, .74), rgba(2, 1, 1, .72)) 30%, transparent 48%, transparent 74%, light-dark(rgba(246, 234, 232, .92), rgba(2, 1, 1, .9)) 88%); }
 .top { display: flex; justify-content: space-between; gap: 16px; }
 strong { font-weight: 500; font-size: 21px; line-height: 1.18; letter-spacing: -.03em; overflow-wrap: anywhere; }
 .top .num { font-size: 13px; padding-top: 3px; }

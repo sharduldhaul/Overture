@@ -1,6 +1,7 @@
 <script setup>
 // A faint, slow version of Inspira UI's stars background (MIT, see INSPIRA-UI-LICENSE).
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { pick } from "../theme.js";
 import { animate, fit } from "../motion.js";
 
 const canvas = ref(null);
@@ -16,7 +17,7 @@ onMounted(() => {
   function draw(t) {
     if (!size) return;
     ctx.clearRect(0, 0, size.w, size.h);
-    ctx.fillStyle = "#ffe9e5";
+    ctx.fillStyle = pick("#81413e", "#ffe9e5");
     for (const s of stars) {
       const y = (((s.y * size.h - s.speed * t) % size.h) + size.h) % size.h;
       ctx.globalAlpha = s.light * (0.75 + 0.25 * Math.sin(t * 0.5 + s.phase));

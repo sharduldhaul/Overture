@@ -46,6 +46,9 @@ onBeforeUnmount(() => stop?.());
 <style scoped>
 .neural { position: fixed; inset: 0; overflow: hidden; pointer-events: none; mix-blend-mode: screen; opacity: .8; }
 .neural.dim { opacity: .3; }
+/* On the light theme the same threads are printed instead of glowing. */
+[data-theme=light] .neural { mix-blend-mode: multiply; opacity: .53; } [data-theme=light] .neural.dim { opacity: .31; }
+[data-theme=light] canvas { filter: blur(9px) invert(1) hue-rotate(180deg); }
 /* The blur is the frosted glass; the canvas overflows so blurred edges stay out of view. */
 canvas { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(9px); }
 </style>

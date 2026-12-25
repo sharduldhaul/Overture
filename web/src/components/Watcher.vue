@@ -1,8 +1,9 @@
 <script setup>
 // Eyes that follow the pointer, inside a field of dots that scatters and springs back.
 // Idea: the eye tracker and particles blocks on bencho.dev. Written for Overture.
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { animate, fit, reducedMotion } from "../motion.js";
+import { theme, pick } from "../theme.js";
 import { play } from "../sound.js";
 
 const field = ref(null);
@@ -47,7 +48,7 @@ function draw() {
   for (const dot of dots) {
     const away = Math.min(1, Math.hypot(dot.x - dot.hx, dot.y - dot.hy) / 40);
     ctx.globalAlpha = dot.light * (0.75 + away * 0.25);
-    ctx.fillStyle = dot.red || away > 0.35 ? "#e5383f" : "#f4ecea";
+    ctx.fillStyle = dot.red || away > 0.35 ? pick("#c4161f", "#e5383f") : pick("#512f2d", "#f4ecea");
     ctx.beginPath();
     ctx.arc(dot.x, dot.y, dot.size + away * 0.5, 0, TAU);
     ctx.fill();
@@ -171,6 +172,7 @@ onMounted(() => {
     blinkLater();
   }
 });
+watch(theme, () => { if (width) draw(); }); // under reduced motion nothing else would repaint
 onBeforeUnmount(() => { clearTimeout(timer); cleanup.forEach((stop) => stop()); });
 </script>
 
@@ -187,14 +189,13 @@ onBeforeUnmount(() => { clearTimeout(timer); cleanup.forEach((stop) => stop()); 
 .watcher { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cube {
-  position: relative; width: 104px; aspect-ratio: 1; border-radius: 30px; display: grid; place-items: center;
-  background: linear-gradient(150deg, #3a1114, #16090a 70%); touch-action: manipulation;
-  box-shadow: inset 0 1px rgba(255, 220, 215, .18), 0 18px 50px rgba(0, 0, 0, .6), 0 0 70px rgba(229, 56, 63, .16);
+  position: relative; width: var(--cube, 104px); aspect-ratio: 1; border-radius: 29%; display: grid; place-items: center;
+  background: linear-gradient(150deg, light-dark(#f6eae8, #3a1114), light-dark(#d6bfbc, #16090a) 70%); touch-action: manipulation;
+  box-shadow: inset 0 1px light-dark(rgba(246, 234, 232, .95), rgba(255, 220, 215, .18)), 0 18px 50px light-dark(rgba(87, 40, 38, .2), rgba(0, 0, 0, .6)), 0 0 70px light-dark(rgba(196, 22, 31, .136), rgba(229, 56, 63, .16));
 }
 .cube:active { scale: .94; }
-.cube:focus-visible { border-radius: 30px; }
+.cube:focus-visible { border-radius: 29%; }
 .eyes { display: flex; gap: 13px; }
 .eyes i { width: 11px; height: 20px; border-radius: 6px; background: var(--ink); transition: scale .09s ease-in-out; }
 .shut i { scale: 1.15 .08; }
-@media (max-width: 640px) { .cube { width: 84px; border-radius: 25px; } .cube:focus-visible { border-radius: 25px; } }
 </style>

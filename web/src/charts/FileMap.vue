@@ -87,7 +87,7 @@ watch(() => [props.node, props.id, props.measure], () => { lit.value = null; dra
   <div class="map">
     <p class="tip-line"><b v-if="lit">{{ shown.name }}</b><span class="num">{{ facts(shown.node) }}</span><span v-if="shown.node.closed"> {{ shown.node.closed }}</span></p>
     <svg ref="svg" width="100%" role="group" :aria-label="`Treemap of ${node.name}`">
-      <defs><pattern id="file-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.25" fill="#e5383f" /></pattern></defs>
+      <defs><pattern id="file-dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.25" fill="var(--red)" /></pattern></defs>
       <g class="tiles" />
     </svg>
     <p v-if="!amount(node)" class="empty">This folder is empty.</p>
@@ -99,11 +99,11 @@ watch(() => [props.node, props.id, props.measure], () => { lit.value = null; dra
 .tip-line { margin-bottom: 10px; overflow-wrap: anywhere; } .num { font-size: 13px; }
 b + .num { margin-left: 10px; }
 svg { display: block; overflow: visible; }
-svg :deep(.base) { fill: #0a0506; stroke: rgba(255, 228, 224, .12); transition: stroke .2s, fill .2s; }
-svg :deep(.folder > .base) { fill: rgba(42, 12, 14, .55); }
+svg :deep(.base) { fill: light-dark(#f6eae8, #0a0506); stroke: light-dark(rgba(65, 16, 16, .15), rgba(255, 228, 224, .12)); transition: stroke .2s, fill .2s; }
+svg :deep(.folder > .base) { fill: light-dark(rgba(218, 195, 192, .7), rgba(42, 12, 14, .55)); }
 svg :deep(.dots) { fill: url(#file-dots); pointer-events: none; }
 svg :deep(.closed .dots) { filter: grayscale(1) brightness(.75); }
-svg :deep(text) { font: 12px var(--mono); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: #0a0506; stroke-width: 5px; stroke-linejoin: round; }
-svg :deep(.tile[role=button]:is(:hover, :focus-visible) > .base) { stroke: var(--red); fill: #2c090c; }
+svg :deep(text) { font: 12px var(--mono); fill: var(--ink); pointer-events: none; paint-order: stroke; stroke: light-dark(#f6eae8, #0a0506); stroke-width: 5px; stroke-linejoin: round; }
+svg :deep(.tile[role=button]:is(:hover, :focus-visible) > .base) { stroke: var(--red); fill: light-dark(#d9c2bf, #2c090c); }
 svg :deep(.tile) { outline: none; }
 </style>

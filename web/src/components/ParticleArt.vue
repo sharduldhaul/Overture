@@ -2,6 +2,7 @@
 // A dotted drawing for a project. The name decides its details, so it looks the same on every visit.
 // `shape` picks the family; without it the name does.
 import { onBeforeUnmount, onMounted, ref } from "vue";
+import { pick } from "../theme.js";
 import { animate, fit, reducedMotion, seeded } from "../motion.js";
 
 const props = defineProps({ name: { type: String, required: true }, shape: { type: Number, default: -1 }, count: { type: Number, default: 1500 } });
@@ -53,8 +54,8 @@ let stops = [];
 onMounted(() => {
   const random = seeded(props.name);
   const names = Object.keys(FAMILIES);
-  const pick = Math.floor(random() * names.length);
-  const shape = FAMILIES[names[props.shape < 0 ? pick : props.shape % names.length]];
+  const own = Math.floor(random() * names.length);
+  const shape = FAMILIES[names[props.shape < 0 ? own : props.shape % names.length]];
   const mirror = random() < 0.5;
   const points = Array.from({ length: props.count }, () => {
     const [x, y, light] = shape(random(), random());
@@ -79,7 +80,7 @@ onMounted(() => {
       const x = p.fromX + (p.x - p.fromX) * e + 0.007 * sin(t * 0.32 + p.phase + p.y * 5);
       const y = p.fromY + (p.y - p.fromY) * e + 0.007 * cos(t * 0.27 + p.phase + p.x * 5);
       ctx.globalAlpha = p.light * e * (0.78 + 0.22 * sin(t * 0.7 + p.phase));
-      ctx.fillStyle = p.red ? "#e5383f" : "#f4e4df";
+      ctx.fillStyle = p.red ? pick("#c4161f", "#e5383f") : pick("#714c4a", "#f4e4df");
       ctx.fillRect(Math.round(x * w / 3.5) * 3.5, Math.round(y * h / 3.5) * 3.5, p.size, p.size);
     }
   };

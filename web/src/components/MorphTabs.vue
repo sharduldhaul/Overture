@@ -25,11 +25,12 @@ defineProps({ tabs: { type: Array, required: true } }); // { to, label, more }
 nav { position: relative; font-size: 14.5px; }
 .row { position: relative; display: flex; }
 .row > * { padding: 6px 15px; color: var(--soft); white-space: pre; transition: margin .5s cubic-bezier(.3, .8, .3, 1), color .2s, background .4s; }
-.row > .on { margin: 0 14px; color: var(--ink); }
+.row > .on { margin: 0 14px; color: var(--pale); }
 .row > .on:first-child { margin-left: 0; } .row > .on:last-child { margin-right: 0; }
-a:hover { color: var(--ink); } a:focus-visible { outline-offset: -2px; border-radius: 12px; }
-.row.blobs { position: absolute; inset: 0; filter: url(#goo); }
-.blobs > * { color: transparent; background: #231314; } .blobs > .on { color: transparent; background: var(--blood); }
+a:not(.on):hover { color: var(--ink); } a:focus-visible { outline-offset: -2px; border-radius: 12px; }
+/* Safari repaints only this box, so it has to cover the filter's blur, and its own layer lets it move cleanly. */
+.row.blobs { position: absolute; inset: -24px; padding: 24px; pointer-events: none; filter: url(#goo); will-change: transform; }
+.blobs > * { color: transparent; background: light-dark(#d4bdba, #231314); } .blobs > .on { color: transparent; background: var(--blood); }
 svg { position: absolute; }
 @media (max-width: 640px) { nav { font-size: 13.5px; } .row > * { padding: 6px 9px; } .row > .on { margin: 0 8px; } .more { display: none; } }
 </style>

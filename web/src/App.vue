@@ -43,13 +43,13 @@ function toggleSound() {
 
 <style scoped>
 .bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 16px 26px; pointer-events: none; }
-.bar:not(.home) { background: linear-gradient(rgba(5, 3, 4, .92) 45%, transparent); padding-bottom: 34px; }
+.bar:not(.home) { background: linear-gradient(light-dark(rgba(232, 209, 205, .94), rgba(5, 3, 4, .92)) 45%, transparent); padding-bottom: 34px; }
 .bar > * { pointer-events: auto; }
 .mark { font-weight: 500; font-size: 17px; letter-spacing: -.03em; }
 .tabs, .home .find { margin-left: auto; } .tabs { margin-right: 10px; }
 .sound { color: var(--soft); padding: 8px; line-height: 0; }
 .sound:hover { color: var(--ink); }
-.error { position: fixed; z-index: 21; top: 74px; left: 50%; translate: -50%; background: var(--ink); color: #1a0506; padding: 9px 16px; border-radius: 10px; width: max-content; max-width: 90vw; }
+.error { position: fixed; z-index: 21; top: 74px; left: 50%; translate: -50%; background: var(--ink); color: light-dark(#e7cfcc, #1a0506); padding: 9px 16px; border-radius: 10px; width: max-content; max-width: 90vw; }
 .loading { display: grid; place-items: center; min-height: 100dvh; color: var(--soft); padding: 24px; text-align: center; }
 .page-enter-active, .page-leave-active { transition: opacity .22s, translate .22s; }
 .page-enter-from { opacity: 0; translate: 0 8px; } .page-leave-to { opacity: 0; }

@@ -40,7 +40,7 @@ strong { font-weight: 500; font-size: 17px; letter-spacing: -.02em; }
 .num { font-size: 13px; }
 .next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .when, .hours { text-align: right; font-size: 14px; }
-a:hover, a:focus-visible { padding-left: 12px; background: linear-gradient(90deg, rgba(138, 10, 18, .45), transparent 70%); }
+a:hover, a:focus-visible { padding-left: 12px; background: linear-gradient(90deg, light-dark(rgba(181, 18, 27, .144), rgba(138, 10, 18, .45)), transparent 70%); }
 @media (max-width: 720px) {
   a { grid-template-columns: 34px 1fr auto; gap: 2px 10px; }
   .next { grid-column: 2 / -1; grid-row: 2; white-space: normal; } .when { display: none; }

@@ -2,6 +2,7 @@
 // A plus button that blurs the page and lifts a row of action cards into view.
 import { computed, nextTick, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import ThemePull from "./ThemePull.vue";
 import { play } from "../sound.js";
 import { projects, refresh } from "../store.js";
 
@@ -61,6 +62,7 @@ const actions = computed(() => [
 </script>
 
 <template>
+  <ThemePull />
   <button type="button" class="plus" aria-label="Quick actions" aria-haspopup="dialog" @click="open">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
   </button>
@@ -78,21 +80,21 @@ const actions = computed(() => [
 </template>
 
 <style scoped>
-.plus { position: fixed; left: 22px; bottom: 22px; z-index: 15; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--blood); transition: background .2s, scale .4s var(--spring), rotate .5s var(--spring); }
+.plus { position: fixed; left: 21px; bottom: 21px; z-index: 15; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: var(--pale); background: var(--blood); transition: background .2s, scale .4s var(--spring), rotate .5s var(--spring); }
 .plus:hover { background: #a81620; scale: 1.06; }
 dialog { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 24px; color: inherit; background: transparent; place-content: center; justify-items: center; gap: 26px; }
 dialog[open] { display: grid; }
-dialog::backdrop { background: rgba(3, 1, 1, .55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; transition: opacity .24s; }
+dialog::backdrop { background: light-dark(rgba(229, 206, 202, .6), rgba(3, 1, 1, .55)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; transition: opacity .24s; }
 dialog.shown::backdrop { opacity: 1; }
-ul { display: grid; grid-template-columns: repeat(5, minmax(0, 204px)); gap: 14px; }
+ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 204px); gap: 14px; }
 li { opacity: 0; transform: translateY(70px) scale(.94); transition: transform .55s var(--spring), opacity .24s; }
 .shown li { opacity: 1; transform: none; }
-li button { width: 100%; height: 210px; padding: 20px; border-radius: 24px; border: 1px solid var(--line); background: #110a0b; text-align: left; display: flex; flex-direction: column; justify-content: space-between; transition: background .2s, border-color .2s, translate .35s var(--spring); }
-li button:hover, li button:focus-visible { background: linear-gradient(160deg, #4d090e, #1a0709); border-color: var(--blood); translate: 0 -6px; }
+li button { width: 100%; height: 210px; padding: 20px; border-radius: 24px; border: 1px solid var(--line); background: light-dark(#f6eae8, #110a0b); text-align: left; display: flex; flex-direction: column; justify-content: space-between; transition: background .2s, border-color .2s, translate .35s var(--spring); }
+li button:hover, li button:focus-visible { background: linear-gradient(160deg, light-dark(#d6bab6, #4d090e), light-dark(#f6eae8, #1a0709)); border-color: var(--blood); translate: 0 -6px; }
 strong { font-size: 21px; font-weight: 500; line-height: 1.15; letter-spacing: -.03em; overflow-wrap: anywhere; }
 li span { color: var(--soft); font-size: 14px; } li button:hover span { color: var(--ink); }
 dialog p { min-height: 24px; text-align: center; }
 .in { rotate: 0deg; } .shown .in { rotate: 45deg; }
-@media (max-width: 1080px) { ul { grid-template-columns: repeat(2, minmax(0, 220px)); } li button { height: 164px; padding: 16px; } strong { font-size: 18px; } }
-@media (max-width: 640px) { .plus { left: 16px; bottom: 16px; } }
+@media (max-width: 1080px) { ul { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 220px)); } li button { height: 164px; padding: 16px; } strong { font-size: 18px; } }
+@media (max-width: 640px) { .plus { left: 16px; bottom: 16px; width: 46px; height: 46px; } }
 </style>
