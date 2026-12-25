@@ -10,7 +10,9 @@
       "objective": "Ship the tide-prediction API.",
       "paths": ["~/dev/lighthouse"],
       "tasks": [{ "project": "lighthouse" }],
-      "time": [["lighthouse"]]
+      "time": [["lighthouse"]],
+      "effect": "lamp",
+      "hld": "~/dev/lighthouse/docs/design.excalidraw"
     },
     {
       "name": "Client dashboard",

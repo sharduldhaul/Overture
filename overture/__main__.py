@@ -8,7 +8,7 @@ import sys
 import webbrowser
 
 from . import config as settings
-from . import demo, state
+from . import demo, sources, state
 from .index import Index
 from .server import make_server
 
@@ -53,6 +53,10 @@ def main():
 
     if args.demo:
         build = demo.build
+
+        def drawing(name):
+            found = demo.drawing(name)
+            return found and ("application/json", json.dumps(found).encode("utf-8"))
     else:
         try:
             settings.load()
@@ -65,8 +69,16 @@ def main():
         def build():
             return state.build(settings.load(), index)  # config edits apply on the next refresh
 
+        def drawing(name):
+            project = next((p for p in settings.load()["projects"] if p["name"] == name), None)
+            path = project and sources.find_hld(project)
+            if not path:
+                return None
+            with open(path, "rb") as handle:
+                return sources.HLD_TYPES[os.path.splitext(path)[1]], handle.read()
+
     try:
-        server = make_server(build, args.port)
+        server = make_server(build, args.port, drawing)
     except OSError as error:
         sys.exit("Could not use port %d: %s. Try --port." % (args.port, error))
     url = "http://localhost:%d" % args.port

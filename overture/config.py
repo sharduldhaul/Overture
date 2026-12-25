@@ -30,6 +30,9 @@ def normalise(raw):
         if not name or name in names:
             raise ValueError("every project needs its own name (problem: %r)" % name)
         names.add(name)
+        effect = item.get("effect", "sparkles")
+        if effect not in ("sparkles", "lamp"):
+            raise ValueError('effect for %s must be "sparkles" or "lamp"' % name)
         paths = [expand(p) for p in item.get("paths", [])]
         repos = item.get("repos")
         if repos is None:
@@ -41,6 +44,8 @@ def normalise(raw):
             "repos": [expand(p) for p in repos],
             "tasks": item.get("tasks", []),
             "time": item.get("time", []),
+            "effect": effect,
+            "hld": expand(item["hld"]) if item.get("hld") else None,
         })
     return {
         "agents": {k: [expand(p) for p in v] for k, v in agents.items()},

@@ -156,6 +156,34 @@ class StateTest(unittest.TestCase):
         self.assertEqual(set(real), set(made))
         self.assertEqual(set(real["projects"][0]), set(made["projects"][0]))
 
+    def test_resume_command(self):
+        home = os.path.expanduser("~")
+        self.assertEqual(state.resume_command("claude", "s1", "/w/my app", home + "/.claude/projects/p/a.jsonl"),
+                         "cd '/w/my app' && claude --resume s1")
+        self.assertEqual(state.resume_command("claude", "s1", "/w", "/x/.claude-two/projects/p/a.jsonl"),
+                         "cd /w && CLAUDE_CONFIG_DIR=/x/.claude-two claude --resume s1")
+        self.assertIsNone(state.resume_command("agy", "folder:/w", "/w", "/x/history.jsonl"))
+
+    def test_finding_the_design_drawing(self):
+        with tempfile.TemporaryDirectory() as path:
+            project = config.normalise({"projects": [{"name": "A", "paths": [path]}]})["projects"][0]
+            self.assertIsNone(sources.find_hld(project))
+            os.makedirs(path + "/doc/arch")
+            open(path + "/doc/arch/hld.excalidraw", "w").close()
+            self.assertEqual(sources.find_hld(project), path + "/doc/arch/hld.excalidraw")
+            project["hld"] = path + "/secret.txt"
+            open(path + "/secret.txt", "w").close()
+            self.assertIsNone(sources.find_hld(project))
+
+    def test_naming_an_interval(self):
+        self.assertEqual(state.describe(["home", "Water the plants"]), "Water the plants")
+        self.assertEqual(state.describe(["home", "lunch"]), "home, lunch")
+        self.assertEqual(state.describe([]), "No tags")
+
+    def test_unknown_effect_is_rejected(self):
+        with self.assertRaises(ValueError):
+            config.normalise({"projects": [{"name": "A", "effect": "confetti"}]})
+
     def test_reading_a_repo(self):
         with tempfile.TemporaryDirectory() as path:
             git = ["git", "-C", path, "-c", "user.name=T", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
@@ -164,6 +192,7 @@ class StateTest(unittest.TestCase):
             open(path + "/new", "w").close()
             repo = sources.read_repo(path)
             self.assertEqual((repo["commits"][0]["subject"], repo["uncommitted"]), ("First", 1))
+            self.assertEqual([f["path"] for f in repo["files"]], ["new"])
 
 
 class ServerTest(unittest.TestCase):
@@ -188,7 +217,8 @@ class ServerTest(unittest.TestCase):
     def test_routes(self):
         self.assertTrue(json.loads(self.get("/api/state")[1])["demo"])
         self.assertEqual(self.get("/")[0], 200)
-        self.assertEqual(self.get("/../server.py")[0], 404)
+        for path in ("/../server.py", "/%2e%2e/server.py", "/..%2fserver.py", "//etc/passwd", "/api/hld?project=x"):
+            self.assertEqual(self.get(path)[0], 404, path)
         self.assertEqual(self.get("/api/state", host="evil.example")[0], 403)
         self.assertEqual(self.server.server_address[0], "127.0.0.1")
 

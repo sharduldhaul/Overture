@@ -1,6 +1,7 @@
 """Combine every source into the one JSON document the page draws."""
 
 import os
+import shlex
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 
@@ -35,6 +36,25 @@ def attempt(label, warnings, call, default):
     except Exception as error:  # one broken source must not blank the page
         warnings.append("%s could not be read: %s" % (label, error))
     return default
+
+
+def resume_command(agent, session, cwd, file):
+    """Shell command that continues a session; agents only find it from its own folder."""
+    if not session or session.startswith("folder:"):
+        return None
+    prefix = ""
+    if agent == "claude":
+        root = file.split("/projects/")[0]
+        if root != os.path.expanduser("~/.claude"):
+            prefix = "CLAUDE_CONFIG_DIR=%s " % shlex.quote(root)
+    tool = {"claude": "claude --resume", "codex": "codex resume", "agy": "agy --conversation"}[agent]
+    return "cd %s && %s%s %s" % (shlex.quote(cwd), prefix, tool, shlex.quote(session))
+
+
+def describe(tags):
+    """Timewarrior keeps a task's description as a tag; it is normally the longest one with spaces."""
+    phrases = [t for t in tags if " " in t]
+    return max(phrases, key=len) if phrases else ", ".join(tags) or "No tags"
 
 
 def empty_agent():
@@ -77,22 +97,30 @@ def build(config, index, now=None):
             "objective": status.get("objective") or project["objective"],
             "next": step,
             "blockers": status.get("blockers"),
-            "hours": [0.0] * DAYS, "hours_week": 0.0, "running": False,
+            "hours": [0.0] * DAYS, "tokens": [0] * DAYS, "hours_week": 0.0, "running": False,
             "agents": {}, "sessions": {},
             "tasks": [{"text": t["description"], "tags": t.get("tags", []), "started": "start" in t} for t in mine],
             "repos": [{k: r[k] for k in ("name", "branch", "uncommitted")} for r in found],
             "commits": sorted((c for r in found for c in r["commits"]), key=lambda c: -c["ts"])[:6],
+            "files": sorted((f for r in found for f in r["files"]),
+                            key=lambda f: -(f["ts"] or float("inf")))[:12],
+            "effect": project["effect"],
+            "hld": bool(sources.find_hld(project)),
+            "folder": (project["repos"] or project["paths"] or [""])[0],
             "last": None,
         }
         out.append(item)
         by_name[project["name"]] = item
 
     # Each interval counts once, for the first project whose tags all match.
-    total_week = 0.0
+    total_week, entries = 0.0, []
     for interval in intervals:
         tags = set(interval["tags"])
         name = next((p["name"] for p in projects if any(rule and set(rule) <= tags for rule in p["time"])), None)
         length = (interval["end"] - interval["start"]) / 3600.0
+        entries.append({"start": interval["start"], "end": interval["end"], "running": interval["running"],
+                        "text": describe(interval["tags"]), "project": name,
+                        "tags": [t for t in interval["tags"] if t != describe(interval["tags"])]})
         if not name:
             continue
         if length > LONG_TIMER_HOURS:
@@ -133,6 +161,7 @@ def build(config, index, now=None):
         i = position.get(date.fromtimestamp(row["ts"]))
         if i is not None:
             agent["activity"][i] += 1
+            item["tokens"][i] += row["tokens_in"] + row["tokens_out"]  # cache reads left out
         for key in ("tokens_in", "tokens_cached", "tokens_out"):
             agent[key] += row[key]
         branch = row["branch"] if row["branch"] != "HEAD" else None
@@ -141,7 +170,8 @@ def build(config, index, now=None):
             agent["model"] = row["model"]
         session = item["sessions"].setdefault(
             (row["agent"], row["session"]),
-            {"agent": row["agent"], "prompt": None, "last": 0, "branch": None, "steps": 0})
+            {"agent": row["agent"], "prompt": None, "last": 0, "branch": None, "steps": 0,
+             "resume": resume_command(row["agent"], row["session"], row["cwd"], row["file"])})
         session["steps"] += 1
         session["last"] = max(session["last"], row["ts"])
         session["branch"] = branch or session["branch"]
@@ -156,10 +186,16 @@ def build(config, index, now=None):
         for agent in item["agents"].values():
             agent["active"] = bool(agent["last"]) and now - agent["last"] < ACTIVE_SECONDS
 
+    entries.sort(key=lambda e: -e["start"])
+    open_tasks = [{"text": t["description"], "tags": t.get("tags", []), "started": "start" in t,
+                   "project": next((p["name"] for p in projects if sources.task_matches(t, p["tasks"])), None)
+                   or t.get("project")} for t in sorted(tasks, key=lambda t: -t.get("urgency", 0))]
+
     home = os.path.expanduser("~")
     folders = sorted(unassigned.values(), key=lambda u: -u["last"])
     for folder in folders:
         if folder["path"].startswith(home):
             folder["path"] = "~" + folder["path"][len(home):]
     return {"generated": now, "demo": False, "days": [d.isoformat() for d in days], "monday": monday,
-            "hours_week": total_week, "projects": out, "unassigned": folders, "warnings": warnings}
+            "hours_week": total_week, "projects": out,
+            "entries": entries[:60], "tasks": open_tasks, "unassigned": folders, "warnings": warnings}

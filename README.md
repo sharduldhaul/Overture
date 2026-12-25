@@ -2,9 +2,16 @@
 
 One local page showing every project, which coding agents touched it, and what happened last.
 
-![Overture showing four made-up projects](docs/overture.png)
+![The Overture home page](doc/overture.png)
 
-Each project is drawn like a line of an orchestral score. Every agent (Claude Code, Codex, Antigravity CLI) has its own stave line, time runs left to right over 28 days, and tracked hours sit underneath. Open a project to see its latest sessions, open tasks, commits, branches and token use.
+| Page | Question it answers |
+|---|---|
+| **Projects** | What is there? Shown as a deck, a grid or a list |
+| **A project** | Where does it stand, and what comes next? |
+| **Activity** | Where did the time and tokens go? |
+| **Time and tasks** | What do Timewarrior and Taskwarrior hold? |
+
+The plus button copies the command that reopens an agent's latest session, or a request for a status update. The focus switch keeps agent updates quiet until you want them.
 
 ## Try it
 
@@ -32,6 +39,8 @@ python3 -m overture          # opens http://localhost:4664
 | `repos` | Git repositories to show. Default: every entry in `paths` that is a repository. |
 | `tasks` | Taskwarrior rules. A task matches a rule when its project and all listed tags match. |
 | `time` | Timewarrior tag sets. An interval counts once, for the first project with a set that fully matches. |
+| `effect` | `sparkles` (default) or `lamp`, shown behind the project's name. |
+| `hld` | A design drawing: `.excalidraw`, `.svg` or `.png`. Default: a file named `hld` in `doc/arch`, `docs/arch`, `doc`, `docs` or the top folder. |
 
 ### Next step and blockers
 
@@ -62,11 +71,22 @@ A "step" is one model response, one typed prompt, or for Codex one token report,
 - Agent log formats are undocumented and can change without notice.
 - It is developed and used on macOS.
 
-## Tests
+## Development
 
 ```sh
-python3 -m unittest discover tests
+python3 -m unittest discover tests   # service tests
+
+cd web
+npm install
+npm run dev      # live interface, using data from a running `python3 -m overture`
+npm run build    # writes overture/static; commit it with your change
 ```
+
+Decisions about how Overture is built are recorded in [doc/arch](doc/arch).
+
+## Credits
+
+Several effects are adapted from [Inspira UI](https://inspira-ui.com) (MIT, [notice](web/src/components/INSPIRA-UI-LICENSE)). The cube with eyes, the scattering dots and the task stack are original versions of ideas from [Bencho](https://bencho.dev). Charts use [D3.js](https://d3js.org) (ISC). The typeface is [Geist](https://vercel.com/font) (SIL Open Font License).
 
 ## License
 

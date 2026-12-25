@@ -18,4 +18,4 @@ overture = "overture.__main__:main"
 packages = ["overture"]
 
 [tool.setuptools.package-data]
-overture = ["static/*"]
+overture = ["static/*", "static/assets/*"]

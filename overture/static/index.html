@@ -3,33 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>Overture</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css">
+  <script type="module" crossorigin src="/assets/index-D_f10lHy.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-BkQP0k0c.css">
 </head>
 <body>
-<header class="mast">
-  <h1>Overture</h1>
-  <p id="summary" aria-live="polite">Reading your logs. The first run can take a minute.</p>
-</header>
-<div class="controls" id="controls" hidden>
-  <div class="switch" role="group" aria-label="Which projects">
-    <button type="button" data-show="recent" aria-pressed="false">Last 7 days</button>
-    <button type="button" data-show="all" aria-pressed="true">All projects</button>
-  </div>
-  <ul class="legend" aria-label="How to read the chart">
-    <li><i class="note claude"></i>Claude</li>
-    <li><i class="note codex"></i>Codex</li>
-    <li><i class="note agy"></i>AGY</li>
-    <li class="sizes"><i class="note s1"></i><i class="note s2"></i><i class="note s3"></i>Fewer to more steps</li>
-    <li><i class="bar"></i>Hours tracked</li>
-  </ul>
-</div>
-<ul id="warnings" hidden></ul>
-<main id="projects"></main>
-<section id="unassigned" hidden></section>
-<div id="tip" role="presentation" hidden></div>
+<div id="app"></div>
 <noscript>Overture needs JavaScript to draw the page.</noscript>
-<script src="app.js"></script>
 </body>
 </html>

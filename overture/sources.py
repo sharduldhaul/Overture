@@ -50,10 +50,18 @@ def read_repo(path):
         sha, when, author, subject = line.split("\x1f", 3)
         commits.append({"sha": sha, "ts": int(when), "author": author, "subject": subject,
                         "repo": os.path.basename(path)})
-    changed = run(git + ["status", "--porcelain"]).splitlines()
+    changed = [line[3:].split(" -> ")[-1].strip('"') for line in run(git + ["status", "--porcelain"]).splitlines()]
+    files = [{"path": name, "ts": None, "repo": os.path.basename(path)} for name in changed]
+    seen = set(changed)
+    for block in run(git + ["log", "--branches", "-n", "15", "--name-only", "--format=%x1e%ct"]).split("\x1e")[1:]:
+        when, *names = [line for line in block.splitlines() if line]
+        for name in names:
+            if name not in seen:
+                seen.add(name)
+                files.append({"path": name, "ts": int(when), "repo": os.path.basename(path)})
     return {"name": os.path.basename(path),
             "branch": run(git + ["branch", "--show-current"]).strip() or "detached",
-            "uncommitted": len(changed), "commits": commits}
+            "uncommitted": len(changed), "commits": commits, "files": files[:12]}
 
 
 def parse_status(text):
@@ -82,3 +90,20 @@ def read_status(paths):
             with open(name, encoding="utf-8", errors="replace") as handle:
                 return parse_status(handle.read())
     return {}
+
+
+HLD_TYPES = {".excalidraw": "application/json", ".svg": "image/svg+xml", ".png": "image/png"}
+
+
+def find_hld(project):
+    """The project's high-level design drawing: the configured file, or a file named hld."""
+    if project["hld"]:
+        ok = os.path.splitext(project["hld"])[1] in HLD_TYPES and os.path.isfile(project["hld"])
+        return project["hld"] if ok else None
+    for root in project["repos"] + project["paths"]:
+        for folder in ("doc/arch", "docs/arch", "doc", "docs", ""):
+            for ending in HLD_TYPES:
+                path = os.path.join(root, folder, "hld" + ending)
+                if os.path.isfile(path):
+                    return path
+    return None
