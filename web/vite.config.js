@@ -42,8 +42,22 @@ const englishOnly = {
   load: (id) => (id === "\0no-locale" ? "export default {}" : null),
 };
 
+/** Excalidraw's package carries the public key of its own collaboration server. Overture has no use for it. */
+const noCollabKey = {
+  name: "excalidraw-no-collab-key",
+  transform(code, id) {
+    if (!id.includes("@excalidraw/excalidraw") || !code.includes("VITE_APP_FIREBASE_CONFIG:")) return null;
+    return { code: code.replace(/VITE_APP_FIREBASE_CONFIG:(['"`])\{.*?\}\1/g, "VITE_APP_FIREBASE_CONFIG:$1{}$1"), map: null };
+  },
+  generateBundle(options, bundle) {
+    for (const file of Object.values(bundle)) {
+      if (/AIza[\w-]{35}/.test(file.code ?? "")) this.error(`${file.fileName} contains a Google API key.`);
+    }
+  },
+};
+
 export default defineConfig({
-  plugins: [englishOnly, vue(), excalidrawFonts],
+  plugins: [englishOnly, vue(), excalidrawFonts, noCollabKey],
   resolve: { alias: { "@excalidraw/mermaid-to-excalidraw": join(import.meta.dirname, "stubs/no-mermaid/index.js") } },
   define: { "process.env.IS_PREACT": JSON.stringify("false") },
   build: { outDir: "../overture/static", emptyOutDir: true, chunkSizeWarningLimit: 3000 },
