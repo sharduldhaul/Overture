@@ -4,22 +4,52 @@ import { sound } from "./store.js";
 // Browsers allow audio only after a click or key press; hovering is silent until then.
 let audio = null;
 let lastHover = 0;
+const LOUDNESS = 3; // laptop speakers need this; the volumes below are relative
+let clock = { at: 0, time: -1 };
 
-function context() {
-  if (!audio && navigator.userActivation?.hasBeenActive) audio = new AudioContext();
-  if (audio?.state === "suspended") audio.resume();
-  return audio;
+/** Audio can stop for good while a tab stays open: Safari interrupts it, or the Mac sleeps. */
+function stuck() {
+  if (audio.state === "closed") return true;
+  if (audio.state !== "running") return false;
+  const now = performance.now();
+  if (now - clock.at < 500) return false;
+  const frozen = audio.currentTime === clock.time;
+  clock = { at: now, time: audio.currentTime };
+  return frozen;
 }
 
+// Each click or key press starts the audio, or brings it back.
+export function wake() {
+  if (!sound.value) return;
+  if (audio && stuck()) {
+    if (audio.state !== "closed") audio.close().catch(() => {});
+    audio = null;
+  }
+  if (!audio) {
+    audio = new AudioContext();
+    clock = { at: performance.now(), time: -1 };
+  }
+  if (audio.state === "running") return;
+  const waiting = audio;
+  waiting.resume().catch(() => {});
+  // One that will not restart is dropped, so the next click makes a new one.
+  setTimeout(() => {
+    if (audio !== waiting || waiting.state === "running") return;
+    audio = null;
+    waiting.close().catch(() => {});
+  }, 400);
+}
+for (const type of ["pointerdown", "click", "keydown"]) addEventListener(type, wake, { capture: true });
+
 function tone(ctx, { from, to = from, at = 0, length = 0.08, volume = 0.05, type = "sine" }) {
-  const t = ctx.currentTime + at;
+  const t = ctx.currentTime + 0.02 + at; // a tone set to start right now can lose its first moments
   const wave = ctx.createOscillator();
   const gain = ctx.createGain();
   wave.type = type;
   wave.frequency.setValueAtTime(from, t);
   wave.frequency.exponentialRampToValueAtTime(to, t + length);
   gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(volume, t + 0.006);
+  gain.gain.exponentialRampToValueAtTime(volume * LOUDNESS, t + 0.006);
   gain.gain.exponentialRampToValueAtTime(0.0001, t + length);
   wave.connect(gain).connect(ctx.destination);
   wave.start(t);
@@ -36,13 +66,13 @@ const SOUNDS = {
   off: [{ from: 660, length: 0.07, volume: 0.035 }, { from: 440, at: 0.07, length: 0.12, volume: 0.035 }],
   done: [{ from: 523, length: 0.12, volume: 0.04 }, { from: 784, at: 0.09, length: 0.22, volume: 0.04 }],
   error: [{ from: 190, to: 150, length: 0.16, volume: 0.06, type: "triangle" }],
-  wave: [{ from: 160, to: 48, length: 0.42, volume: 0.13 }, { from: 900, to: 300, length: 0.16, volume: 0.015 }],
+  wave: [{ from: 520, to: 220, length: 0.42, volume: 0.08, type: "triangle" }, { from: 160, to: 60, length: 0.42, volume: 0.08 }, { from: 900, to: 300, length: 0.16, volume: 0.03 }],
 };
 
 export function play(name) {
   if (!sound.value) return;
-  const ctx = context();
-  if (!ctx) return;
+  const ctx = audio;
+  if (!ctx || (name === "hover" && ctx.state !== "running")) return;
   if (name === "hover") {
     if (performance.now() - lastHover < 70) return;
     lastHover = performance.now();

@@ -12,15 +12,15 @@
       "tasks": [{ "project": "lighthouse" }],
       "time": [["lighthouse"]],
       "effect": "lamp",
-      "hld": "~/dev/lighthouse/docs/design.excalidraw"
+      "diagrams": "docs/diagram"
     },
     {
-      "name": "Client dashboard",
-      "objective": "Finance dashboard for a client.",
-      "paths": ["~/work/dashboard", "~/work/dashboard-data"],
-      "repos": ["~/work/dashboard"],
-      "tasks": [{ "project": "work", "tags": ["Dashboard"] }],
-      "time": [["work", "Dashboard"]]
+      "name": "Paper Garden",
+      "objective": "A field guide to houseplants, as a small web app.",
+      "paths": ["~/dev/paper-garden", "~/dev/paper-garden-photos"],
+      "repos": ["~/dev/paper-garden"],
+      "tasks": [{ "project": "home", "tags": ["Plants"] }],
+      "time": [["home", "Plants"]]
     }
   ]
 }

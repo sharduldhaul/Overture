@@ -3,6 +3,7 @@
 import { computed, ref } from "vue";
 import { play } from "../sound.js";
 import { ago } from "../store.js";
+import ScrewText from "./ScrewText.vue";
 
 const props = defineProps({ projects: { type: Array, required: true } });
 const lit = ref(0);
@@ -42,7 +43,7 @@ function scrolled(event) {
       </ol>
     </div>
     <div class="about">
-      <h2>{{ current.name }}</h2>
+      <ScrewText as="h2" :key="current.name" :text="current.name" />
       <p>{{ current.next ? current.next.text : "No next step set" }}</p>
       <p class="soft">{{ ago(current.last) }}</p>
     </div>

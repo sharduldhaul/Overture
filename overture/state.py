@@ -80,6 +80,9 @@ def build(config, index, now=None):
         futures = {r: pool.submit(sources.read_repo, r) for r in repos}
         git = {r: attempt("Git in " + os.path.basename(r), warnings, f.result, None) for r, f in futures.items()}
 
+    def on(ts):
+        return position.get(date.fromtimestamp(ts))
+
     out, by_name = [], {}
     for project in projects:
         status = attempt("STATUS.md for " + project["name"], warnings,
@@ -104,11 +107,15 @@ def build(config, index, now=None):
             "commits": sorted((c for r in found for c in r["commits"]), key=lambda c: -c["ts"])[:6],
             "files": sorted((f for r in found for f in r["files"]),
                             key=lambda f: -(f["ts"] or float("inf")))[:12],
+            # What happened on each day: hours per activity, commits, and the last prompt to each agent.
+            "diary": [{"work": {}, "commits": [], "prompts": {}} for _ in days],
             "effect": project["effect"],
-            "hld": bool(sources.find_hld(project)),
             "folder": (project["repos"] or project["paths"] or [""])[0],
             "last": None,
         }
+        for commit in sorted((c for r in found for c in r["commits"]), key=lambda c: -c["ts"]):
+            if on(commit["ts"]) is not None:
+                item["diary"][on(commit["ts"])]["commits"].append(commit["subject"])
         out.append(item)
         by_name[project["name"]] = item
 
@@ -131,6 +138,8 @@ def build(config, index, now=None):
         item["running"] = item["running"] or interval["running"]
         for i, hours in split_hours(interval, days).items():
             item["hours"][i] += hours
+            work = item["diary"][i]["work"]
+            work[describe(interval["tags"])] = work.get(describe(interval["tags"]), 0) + hours
             if i >= monday:
                 item["hours_week"] += hours
                 total_week += hours
@@ -158,7 +167,7 @@ def build(config, index, now=None):
             continue
         item = by_name[name]
         agent = item["agents"][row["agent"]]
-        i = position.get(date.fromtimestamp(row["ts"]))
+        i = on(row["ts"])
         if i is not None:
             agent["activity"][i] += 1
             item["tokens"][i] += row["tokens_in"] + row["tokens_out"]  # cache reads left out
@@ -177,6 +186,8 @@ def build(config, index, now=None):
         session["branch"] = branch or session["branch"]
         if row["kind"] == "prompt":
             session["prompt"] = row["text"]
+            if i is not None:
+                item["diary"][i]["prompts"][row["agent"]] = row["text"]
 
     for item in out:
         item["sessions"] = sorted(item["sessions"].values(), key=lambda s: -s["last"])[:6]

@@ -3,12 +3,13 @@
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import webbrowser
 
 from . import config as settings
-from . import demo, sources, state
+from . import demo, state
 from .index import Index
 from .server import make_server
 
@@ -52,11 +53,10 @@ def main():
         return init()
 
     if args.demo:
-        build = demo.build
+        build, samples = demo.build, demo.projects()
 
-        def drawing(name):
-            found = demo.drawing(name)
-            return found and ("application/json", json.dumps(found).encode("utf-8"))
+        def projects():
+            return samples
     else:
         try:
             settings.load()
@@ -69,18 +69,14 @@ def main():
         def build():
             return state.build(settings.load(), index)  # config edits apply on the next refresh
 
-        def drawing(name):
-            project = next((p for p in settings.load()["projects"] if p["name"] == name), None)
-            path = project and sources.find_hld(project)
-            if not path:
-                return None
-            with open(path, "rb") as handle:
-                return sources.HLD_TYPES[os.path.splitext(path)[1]], handle.read()
+        def projects():
+            return settings.load()["projects"]
 
     try:
-        server = make_server(build, args.port, drawing)
+        server = make_server(build, args.port, projects)
     except OSError as error:
         sys.exit("Could not use port %d: %s. Try --port." % (args.port, error))
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))  # so the demo removes its files
     url = "http://localhost:%d" % args.port
     print("Overture is at %s (Ctrl-C to stop)" % url, flush=True)
     if not args.no_open:

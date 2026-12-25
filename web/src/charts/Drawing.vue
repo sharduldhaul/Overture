@@ -1,16 +1,13 @@
 <script setup>
+// A small picture of a diagram. The editor in pages/Diagram.vue shows it in full.
 import * as d3 from "d3";
-import { nextTick, onBeforeUnmount, ref, watch } from "vue";
-import { reducedMotion } from "../motion.js";
-import { play } from "../sound.js";
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { getDiagram } from "../files.js";
 
-const props = defineProps({ name: { type: String, required: true } });
-
+const props = defineProps({ name: { type: String, required: true }, file: { type: Object, required: true } });
 const svg = ref(null);
-const kind = ref("loading"); // loading, drawing, image or failed
 const image = ref("");
-let request;
-let zoom;
+const note = ref("");
 
 const STROKE = "#b9a8a5";
 const FILL = "#2b1213";
@@ -63,80 +60,41 @@ function drawElement(e) {
 
 function draw(elements) {
   const shown = elements.filter((e) => !e.isDeleted && ["rectangle", "ellipse", "diamond", "text", "arrow", "line"].includes(e.type));
-  if (!shown.length) throw new Error("empty drawing");
+  if (!shown.length) return false;
   const boxes = shown.map(edges);
   const [x0, y0, x1, y1] = [d3.min(boxes, (b) => b[0]), d3.min(boxes, (b) => b[1]), d3.max(boxes, (b) => b[2]), d3.max(boxes, (b) => b[3])];
-  const root = d3.select(svg.value).attr("viewBox", [x0 - 30, y0 - 30, x1 - x0 + 60, y1 - y0 + 60].join(" "));
-  const layer = root.select("g");
-  layer.selectAll("g").data(shown).join("g").each(drawElement);
-  // Plain scrolling and one-finger swipes keep moving the page.
-  zoom = d3.zoom().scaleExtent([1, 10]).extent([[x0, y0], [x1, y1]]).translateExtent([[x0 - 30, y0 - 30], [x1 + 30, y1 + 30]])
-    .filter((e) => (e.type === "wheel" ? e.ctrlKey || e.metaKey : e.touches ? e.touches.length > 1 : !e.button))
-    .on("zoom", (e) => layer.attr("transform", e.transform));
-  root.call(zoom).on("dblclick.zoom", null);
+  d3.select(svg.value).attr("viewBox", [x0 - 30, y0 - 30, x1 - x0 + 60, y1 - y0 + 60].join(" "))
+    .selectAll("g").data(shown).join("g").each(drawElement);
+  return true;
 }
 
-function change(factor) {
-  play("press");
-  const root = d3.select(svg.value).transition().duration(reducedMotion() ? 0 : 260);
-  if (factor) root.call(zoom.scaleBy, factor);
-  else root.call(zoom.transform, d3.zoomIdentity);
-}
-
-function clear() {
-  request?.abort();
-  if (image.value) URL.revokeObjectURL(image.value);
-  image.value = "";
-}
-
-watch(() => props.name, async (name) => {
-  clear();
-  kind.value = "loading";
-  const mine = (request = new AbortController());
+let gone = false;
+onMounted(async () => {
   try {
-    const response = await fetch(`/api/hld?project=${encodeURIComponent(name)}`, { signal: mine.signal });
-    if (!response.ok) throw new Error(String(response.status));
-    if (response.headers.get("Content-Type").startsWith("image/")) {
-      image.value = URL.createObjectURL(await response.blob());
-      kind.value = "image";
-    } else {
-      const file = await response.json();
-      if (mine.signal.aborted) return;
-      kind.value = "drawing";
-      await nextTick();
-      draw(file.elements);
-    }
+    const found = await getDiagram(props.name, props.file);
+    if (gone) return;
+    if (found.image) image.value = URL.createObjectURL(found.image);
+    else if (!draw(found.scene.elements)) note.value = "Blank";
   } catch {
-    if (!mine.signal.aborted) kind.value = "failed";
+    note.value = "No preview";
   }
-}, { immediate: true });
-onBeforeUnmount(clear);
+});
+onBeforeUnmount(() => {
+  gone = true;
+  if (image.value) URL.revokeObjectURL(image.value);
+});
 </script>
 
 <template>
-  <p v-if="kind === 'loading'" class="empty" role="status">Loading the drawing.</p>
-  <p v-else-if="kind === 'failed'" class="empty" role="alert">The drawing could not be loaded. Reload the page to try again, or check that the file opens in Excalidraw.</p>
-  <img v-else-if="kind === 'image'" :src="image" :alt="`Design drawing for ${name}`">
-  <figure v-else>
-    <svg ref="svg" role="img" :aria-label="`Design drawing for ${name}`"><g /></svg>
-    <figcaption>
-      <span class="soft">Drag to move. Pinch, or hold ⌘ or Ctrl and scroll, to zoom.</span>
-      <button type="button" aria-label="Zoom out" @click="change(1 / 1.6)">−</button>
-      <button type="button" aria-label="Zoom in" @click="change(1.6)">+</button>
-      <button type="button" @click="change(0)">Reset</button>
-    </figcaption>
-  </figure>
+  <span class="drawing">
+    <img v-if="image" :src="image" alt="">
+    <span v-else-if="note" class="soft">{{ note }}</span>
+    <svg v-else ref="svg" aria-hidden="true" />
+  </span>
 </template>
 
 <style scoped>
-figure { border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: rgba(5, 3, 4, .5); }
-svg { display: block; width: 100%; height: min(62vh, 560px); cursor: grab; touch-action: pan-x pan-y; }
-svg:active { cursor: grabbing; }
+.drawing { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px; background: radial-gradient(rgba(255, 228, 224, .09) 1px, transparent 1.2px) 0 0 / 14px 14px; }
+svg, img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
 svg :deep(text) { font-family: "Geist Variable", sans-serif; }
-figcaption { display: flex; align-items: center; gap: 6px; padding: 10px 12px 10px 18px; border-top: 1px solid var(--line); font-size: 13px; }
-figcaption span { margin-right: auto; }
-button { min-width: 34px; height: 34px; padding: 0 10px; border-radius: 9px; }
-button:hover { background: rgba(255, 228, 224, .09); }
-@media (max-width: 640px) { svg { height: 340px; } }
-img { display: block; max-width: 100%; border-radius: 18px; border: 1px solid var(--line); }
 </style>

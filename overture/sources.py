@@ -45,7 +45,7 @@ def task_matches(task, rules):
 def read_repo(path):
     git = ["git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", path]
     commits = []
-    log = run(git + ["log", "--branches", "-n", "6", "--format=%h%x1f%ct%x1f%an%x1f%s"])
+    log = run(git + ["log", "--branches", "-n", "300", "--format=%h%x1f%ct%x1f%an%x1f%s"])
     for line in log.splitlines():
         sha, when, author, subject = line.split("\x1f", 3)
         commits.append({"sha": sha, "ts": int(when), "author": author, "subject": subject,
@@ -90,20 +90,3 @@ def read_status(paths):
             with open(name, encoding="utf-8", errors="replace") as handle:
                 return parse_status(handle.read())
     return {}
-
-
-HLD_TYPES = {".excalidraw": "application/json", ".svg": "image/svg+xml", ".png": "image/png"}
-
-
-def find_hld(project):
-    """The project's high-level design drawing: the configured file, or a file named hld."""
-    if project["hld"]:
-        ok = os.path.splitext(project["hld"])[1] in HLD_TYPES and os.path.isfile(project["hld"])
-        return project["hld"] if ok else None
-    for root in project["repos"] + project["paths"]:
-        for folder in ("doc/arch", "docs/arch", "doc", "docs", ""):
-            for ending in HLD_TYPES:
-                path = os.path.join(root, folder, "hld" + ending)
-                if os.path.isfile(path):
-                    return path
-    return None

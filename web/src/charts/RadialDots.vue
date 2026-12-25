@@ -75,7 +75,7 @@ function draw() {
 
   const hit = d3.arc().innerRadius(INNER - 8).outerRadius(OUTER + 14);
   root.select(".hits").selectAll("path").data(parts, (d) => d.key).join("path")
-    .attr("fill", "transparent").style("cursor", "pointer")
+    .attr("fill", "transparent").style("cursor", "var(--hand)")
     .attr("d", (d) => hit({ startAngle: d.from * 2 * Math.PI, endAngle: d.to * 2 * Math.PI }))
     .on("pointerenter click", (_, d) => { if (!d.names.includes(props.selected)) emit("select", d.names[0]); });
 }

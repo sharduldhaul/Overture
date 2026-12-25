@@ -45,6 +45,10 @@ const actions = computed(() => [
     run: () => copy(`Update STATUS.md in ${project.value.folder}. Use three headings: Objective (one sentence), Next (the first open item is the very next step) and Blockers. Base it on the current code, the git log and our recent work. Show me the result before committing.`,
       "Copied. Paste it to any agent."),
   },
+  project.value?.folder && {
+    title: "Draw a diagram", note: `Starts a new one in ${project.value.name}`,
+    run: () => { close(); router.push({ name: "project", params: { name: project.value.name }, query: { tab: "design", new: 1 } }); },
+  },
   {
     title: "Find a project", note: "Opens the list with a filter",
     run: () => { close(); router.push({ name: "projects", query: { view: "list" } }); },
@@ -80,7 +84,7 @@ dialog { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: non
 dialog[open] { display: grid; }
 dialog::backdrop { background: rgba(3, 1, 1, .55); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); opacity: 0; transition: opacity .24s; }
 dialog.shown::backdrop { opacity: 1; }
-ul { display: grid; grid-template-columns: repeat(4, minmax(0, 220px)); gap: 14px; }
+ul { display: grid; grid-template-columns: repeat(5, minmax(0, 204px)); gap: 14px; }
 li { opacity: 0; transform: translateY(70px) scale(.94); transition: transform .55s var(--spring), opacity .24s; }
 .shown li { opacity: 1; transform: none; }
 li button { width: 100%; height: 210px; padding: 20px; border-radius: 24px; border: 1px solid var(--line); background: #110a0b; text-align: left; display: flex; flex-direction: column; justify-content: space-between; transition: background .2s, border-color .2s, translate .35s var(--spring); }
@@ -89,6 +93,6 @@ strong { font-size: 21px; font-weight: 500; line-height: 1.15; letter-spacing: -
 li span { color: var(--soft); font-size: 14px; } li button:hover span { color: var(--ink); }
 dialog p { min-height: 24px; text-align: center; }
 .in { rotate: 0deg; } .shown .in { rotate: 45deg; }
-@media (max-width: 900px) { ul { grid-template-columns: repeat(2, minmax(0, 220px)); } li button { height: 164px; padding: 16px; } strong { font-size: 18px; } }
+@media (max-width: 1080px) { ul { grid-template-columns: repeat(2, minmax(0, 220px)); } li button { height: 164px; padding: 16px; } strong { font-size: 18px; } }
 @media (max-width: 640px) { .plus { left: 16px; bottom: 16px; } }
 </style>

@@ -33,6 +33,9 @@ def normalise(raw):
         effect = item.get("effect", "sparkles")
         if effect not in ("sparkles", "lamp"):
             raise ValueError('effect for %s must be "sparkles" or "lamp"' % name)
+        diagrams = os.path.normpath(item.get("diagrams", os.path.join("docs", "diagram")))
+        if os.path.isabs(diagrams) or diagrams.split(os.sep)[0] in ("..", "."):
+            raise ValueError("diagrams for %s must be a folder inside the project" % name)
         paths = [expand(p) for p in item.get("paths", [])]
         repos = item.get("repos")
         if repos is None:
@@ -45,7 +48,7 @@ def normalise(raw):
             "tasks": item.get("tasks", []),
             "time": item.get("time", []),
             "effect": effect,
-            "hld": expand(item["hld"]) if item.get("hld") else None,
+            "diagrams": diagrams,
         })
     return {
         "agents": {k: [expand(p) for p in v] for k, v in agents.items()},

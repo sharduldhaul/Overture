@@ -1,0 +1,1 @@
+async function e(){throw Error("Mermaid is not included. Convert the file with `npx excalidraw mermaid`, then open the result.")}export{e as parseMermaidToExcalidraw};

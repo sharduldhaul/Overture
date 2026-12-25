@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stop a push that would publish names from your own config.
+exec python3 "$(git rev-parse --show-toplevel)/tools/check_private.py" --push

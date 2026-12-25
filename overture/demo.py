@@ -1,8 +1,14 @@
 """Made-up projects, for screenshots and for trying the page without any setup."""
 
+import atexit
+import json
+import os
 import random
+import shutil
+import tempfile
 from datetime import date, datetime, timedelta
 
+from .config import normalise
 from .state import DAYS, empty_agent, resume_command
 
 
@@ -63,7 +69,12 @@ def build():
                          "subject": text, "repo": name.lower().replace(" ", "-")} for i, text in enumerate(commits)],
             "files": [{"path": p, "ts": None if i == 0 else now - age - 7200 * i, "repo": name.lower()}
                       for i, p in enumerate(["src/forecast.py", "src/stations.py", "tests/test_forecast.py", "README.md"])],
-            "effect": "lamp" if name == "Paper Garden" else "sparkles", "hld": name == "Lighthouse",
+            "diary": [{"work": {step: h} if h else {},
+                       "commits": [t for k, t in enumerate(commits)
+                                   if days[i] == date.fromtimestamp(now - age - 3600 * (1 + 20 * k))],
+                       "prompts": {a: step + ", then update the notes." for a, d in found.items() if d["activity"][i]}}
+                      for i, h in enumerate(hours)],
+            "effect": "lamp" if name == "Paper Garden" else "sparkles",
             "folder": "/demo/" + name.lower().replace(" ", "-"),
             "last": now - age})
     entries = []
@@ -84,18 +95,101 @@ def build():
             "warnings": []}
 
 
-def drawing(name):
-    """A small Excalidraw file for the project that says it has one."""
-    if name != "Lighthouse":
-        return None
+
+SAMPLES = {
+    "Lighthouse": {
+        "README.md": """# Lighthouse
+
+Predicts the tide at a station for the next seven days.
+
+## Run it
+
+```sh
+python3 -m lighthouse --station 42
+```
+
+| Part | Job |
+|---|---|
+| `forecast.py` | Fits the tide model |
+| `stations.py` | Looks up stations |
+
+- [x] Cache forecasts by station
+- [ ] Load-test the forecast endpoint
+""",
+        "src/forecast.py": '''"""Tide forecast from a sum of harmonic constituents."""
+
+import math
+
+# Hours per cycle for the four largest constituents.
+PERIODS = {"M2": 12.4206, "S2": 12.0, "K1": 23.9345, "O1": 25.8193}
+
+
+def height(constituents, hour, mean=0.0):
+    """Water height in metres at `hour`."""
+    return mean + sum(
+        amplitude * math.cos(2 * math.pi * hour / PERIODS[name] - phase)
+        for name, (amplitude, phase) in constituents.items()
+    )
+''',
+        "src/stations.py": '''STATIONS = {42: "North Pier", 43: "Old Harbour"}
+
+
+def find(number):
+    return STATIONS.get(number, "Unknown station")
+''',
+        "src/fast/filter.cpp": """#include <vector>
+
+// Smooths readings with a moving average.
+std::vector<double> smooth(const std::vector<double>& in, int width) {
+    std::vector<double> out(in.size());
+    double sum = 0;
+    for (std::size_t i = 0; i < in.size(); ++i) {
+        sum += in[i];
+        if (i >= static_cast<std::size_t>(width)) sum -= in[i - width];
+        out[i] = sum / std::min<std::size_t>(i + 1, width);
+    }
+    return out;
+}
+""",
+        "tests/test_forecast.py": "from src.forecast import height\n\n\ndef test_mean_level():\n    assert height({}, 5, mean=1.2) == 1.2\n",
+        "data/readings.csv": "hour,height\n" + "".join("%d,%.2f\n" % (h, 1.5 + (h * 7 % 13) / 10) for h in range(900)),
+        "docs/notes/tides.md": "# Tides\n\nSpring tides follow the new and full moon.\n",
+    },
+    "Paper Garden": {"README.md": "# Paper Garden\n\nA field guide to houseplants.\n", "index.html": "<h1>Paper Garden</h1>\n"},
+    "Night Bus": {"README.md": "# Night Bus\n\nRouting experiments for late-night buses.\n"},
+    "Thesis": {"chapters/methods.md": "# Methods\n"},
+}
+
+
+def projects():
+    """Write the sample files to a temporary folder, so the file and diagram pages work too."""
+    base = tempfile.mkdtemp(prefix="overture-demo-")
+    atexit.register(shutil.rmtree, base, ignore_errors=True)
+    raw = []
+    for name, contents in SAMPLES.items():
+        root = os.path.join(base, name.lower().replace(" ", "-"))
+        for path, text in dict(contents).items():
+            os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+            with open(os.path.join(root, path), "w", encoding="utf-8") as handle:
+                handle.write(text)
+        raw.append({"name": name, "paths": [root], "repos": []})
+    folder = os.path.join(base, "lighthouse", "docs", "diagram")
+    os.makedirs(folder)
+    with open(os.path.join(folder, "forecast-flow.excalidraw"), "w", encoding="utf-8") as handle:
+        json.dump(drawing(), handle)
+    return normalise({"projects": raw})["projects"]
+
+
+def drawing():
+    """A small Excalidraw file."""
     boxes = [("a", 0, 0, "Tide stations"), ("b", 300, 0, "Forecast model"), ("c", 600, 0, "API"), ("d", 300, 170, "Cache")]
     elements = []
     for key, x, y, text in boxes:
         elements.append({"id": key, "type": "rectangle", "x": x, "y": y, "width": 200, "height": 80,
                          "roundness": {"type": 3}, "strokeWidth": 2})
         elements.append({"id": key + "t", "type": "text", "x": x, "y": y + 28, "width": 200, "height": 24, "text": text,
-                         "fontSize": 18, "textAlign": "center"})
+                         "fontSize": 18, "fontFamily": 5, "textAlign": "center"})
     for x, y, dx, dy in ((204, 40, 90, 0), (504, 40, 90, 0), (400, 84, 0, 80)):
         elements.append({"id": "%d-%d" % (x, y), "type": "arrow", "x": x, "y": y, "width": dx, "height": dy,
                          "points": [[0, 0], [dx, dy]], "endArrowhead": "arrow", "strokeWidth": 2})
-    return {"type": "excalidraw", "elements": elements}
+    return {"type": "excalidraw", "version": 2, "source": "overture", "elements": elements}
