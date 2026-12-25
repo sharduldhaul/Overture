@@ -2,7 +2,6 @@
 // A plus button that blurs the page and lifts a row of action cards into view.
 import { computed, nextTick, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import ThemePull from "./ThemePull.vue";
 import { play } from "../sound.js";
 import { projects, refresh } from "../store.js";
 
@@ -62,7 +61,6 @@ const actions = computed(() => [
 </script>
 
 <template>
-  <ThemePull />
   <button type="button" class="plus" aria-label="Quick actions" aria-haspopup="dialog" @click="open">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
   </button>

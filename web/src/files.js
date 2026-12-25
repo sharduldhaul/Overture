@@ -35,8 +35,18 @@ export async function putDiagram(project, file, body, replaces) {
 }
 
 /** Add a new file to a folder. Refused with code 409 if the name is taken. */
-export const putFile = (project, file, body) => ask(`/api/upload?${query(project, file)}`, {
-  method: "PUT", body, headers: { "Content-Type": "application/octet-stream" },
+export const putFile = (project, file, body, onProgress = () => {}) => new Promise((resolve, reject) => {
+  const request = new XMLHttpRequest(); // fetch() cannot tell how much has been sent
+  request.open("PUT", `/api/upload?${query(project, file)}`);
+  request.setRequestHeader("Content-Type", "application/octet-stream");
+  request.responseType = "json";
+  request.upload.onprogress = (event) => onProgress(event.loaded);
+  request.onerror = () => reject(new Error("Overture is not answering. Check that it is still running."));
+  request.onload = () => {
+    if (request.status < 300) resolve();
+    else reject(Object.assign(new Error(request.response?.error || "Something went wrong."), { code: request.status }));
+  };
+  request.send(body);
 });
 export const UPLOAD_LIMIT = 200e6; // the same as UPLOAD_BYTES in files.py
 export const isPicture = (name) => /\.(svg|png|jpe?g|gif|webp)$/i.test(name);

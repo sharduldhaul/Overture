@@ -1,6 +1,7 @@
 <script setup>
-// Recent agent updates behind a focus switch. Warnings always come through.
-import { computed } from "vue";
+// Recent agent updates behind a focus switch. With focus off, pointing at the switch opens the list,
+// and leaving the panel closes it. Warnings always come through.
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { play } from "../sound.js";
 import { AGENTS, ago, focus, projects, store } from "../store.js";
 
@@ -8,19 +9,33 @@ const updates = computed(() => projects.value
   .flatMap((p) => p.sessions.map((s) => ({ ...s, project: p.name })))
   .sort((a, b) => b.last - a.last).slice(0, 4));
 
+const tray = ref(null);
+const open = ref(false);
+function show(value) {
+  if (open.value === value || (value && focus.value)) return;
+  open.value = value;
+  play(value ? "open" : "close");
+}
+const left = (event) => { if (!tray.value.contains(event.relatedTarget)) show(false); };
+const outside = (event) => { if (!tray.value?.contains(event.target)) show(false); }; // a tap elsewhere, on a phone
+onMounted(() => document.addEventListener("pointerdown", outside));
+onBeforeUnmount(() => document.removeEventListener("pointerdown", outside));
+
 function toggle() {
+  if (!focus.value && !open.value) { show(true); return; } // a phone cannot point, so the first tap opens the list
   focus.value = !focus.value;
+  open.value = !focus.value;
   play(focus.value ? "on" : "off");
 }
 </script>
 
 <template>
-  <aside class="tray" :class="{ quiet: focus }" aria-label="Updates">
+  <aside ref="tray" class="tray" :class="{ quiet: !open }" aria-label="Updates" @pointerleave="show(false)" @focusout="left" @keydown.esc="show(false)">
     <ul v-if="store.data.warnings.length" class="checks">
       <li v-for="w in store.data.warnings.slice(0, 3)" :key="w" class="check"><div><strong>Check this</strong><p>{{ w }}</p></div></li>
     </ul>
     <!-- The list keeps its size and the panel uncovers it, so nothing jumps or overshoots. -->
-    <div class="fold" :inert="focus">
+    <div class="fold" :inert="!open">
       <ul>
         <li v-for="(u, i) in updates" :key="u.project + u.agent + u.last" :style="{ '--i': updates.length - 1 - i }">
           <RouterLink :to="{ name: 'project', params: { name: u.project } }" @click="play('go')">
@@ -32,16 +47,16 @@ function toggle() {
         <li v-if="!updates.length"><p>No agent activity in the last 28 days.</p></li>
       </ul>
     </div>
-    <button type="button" role="switch" :aria-checked="focus" @click="toggle">
+    <button type="button" role="switch" :aria-checked="focus" @pointerenter="$event.pointerType === 'mouse' && show(true)" @focus="$event.target.matches(':focus-visible') && show(true)" @click="toggle">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
-      Focus<small v-if="focus && updates.length">{{ updates.length }} quiet</small><b aria-hidden="true" />
+      Focus<small v-if="!open && updates.length">{{ updates.length }} {{ focus ? "quiet" : updates.length === 1 ? "update" : "updates" }}</small><b aria-hidden="true" />
     </button>
   </aside>
 </template>
 
 <style scoped>
 .tray { --ease: cubic-bezier(.3, .8, .3, 1); --open: min(360px, 100vw - 32px); position: fixed; right: 22px; bottom: 22px; z-index: 15; width: var(--open); padding: 7px; border-radius: 24px; transition: width .45s var(--ease); background: light-dark(rgba(246, 234, 232, .9), rgba(9, 5, 6, .86)); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-.tray.quiet:not(:has(.check)) { width: 236px; }
+.tray.quiet:not(:has(.check)) { width: 248px; }
 ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding-bottom: 6px; }
 .fold { display: grid; grid-template-rows: 1fr; justify-items: end; overflow: hidden; border-radius: 17px 17px 0 0; transition: grid-template-rows .45s var(--ease); }
 .fold ul { width: calc(var(--open) - 16px); min-height: 0; align-content: end; }

@@ -11,7 +11,7 @@ One local page showing every project, which coding agents touched it, and what h
 | **Activity** | Where did the time and tokens go? |
 | **Time and tasks** | What do Timewarrior and Taskwarrior hold? |
 
-The plus button copies the command that reopens an agent's latest session, or a request for a status update. The focus switch keeps agent updates quiet until you want them. With focus off, point at "In the queue" on the home page to see your open tasks drift past.
+The plus button copies the command that reopens an agent's latest session, or a request for a status update. The focus switch keeps agent updates quiet. With focus off, point at it to open the list of updates; the list closes when you leave it. Also with focus off, point at "In the queue" on the home page to see your open tasks drift past.
 
 Press `/` or `Cmd+K` (`Ctrl+K`) to search pages, projects, tasks and sessions. Inside a project, search also finds its files by name.
 

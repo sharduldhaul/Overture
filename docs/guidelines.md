@@ -21,7 +21,7 @@ How Overture should look, behave and be built. Add to this file as decisions are
 |---|---|
 | [Inspira UI](https://inspira-ui.com) Fey cards, flip card, direction-aware hover | Project deck and grid |
 | Inspira UI video text, neural background, ripple | Home page |
-| "Dark mode toggle" by Camden (Designownow) | Theme switch around the plus button |
+| "upload progress" by aadi | A picture develops from a dithered print while it uploads |
 | Inspira UI sparkles, lamp, screw text | Project names |
 | Inspira UI stars | Activity page |
 | Inspira UI interactive hover button, ripple button | Buttons and switches |

@@ -30,7 +30,7 @@ h1, h2, h3 { font-weight: 500; letter-spacing: -.03em; text-wrap: balance; }
 h2 { font-size: 22px; }
 .soft { color: var(--soft); }
 .num { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
-.page { max-width: 1120px; margin: 0 auto; padding: 112px 24px 170px; position: relative; }
+.page { max-width: 1120px; margin: 0 auto; padding: 112px 24px 140px; position: relative; }
 .glass { background: var(--glass); border: 1px solid var(--line); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .empty { color: var(--soft); padding: 32px 0; }
@@ -41,7 +41,7 @@ table { border-collapse: collapse; margin-top: 12px; font-size: 14px; }
 th, td { font-weight: 400; text-align: right; padding: 5px 22px 5px 0; border-bottom: 1px solid var(--line); }
 th { color: var(--soft); } th:first-child, td:first-child { text-align: left; }
 svg text { font-family: var(--mono); }
-/* Changing the theme fades the whole page at once; the switch itself keeps moving. */
+/* Changing the theme fades the whole page at once. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; }
 @media (max-width: 640px) { .page { padding: 92px 18px 150px; } }
 @media (prefers-reduced-motion: reduce) {

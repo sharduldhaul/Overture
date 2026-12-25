@@ -8,8 +8,10 @@ const kept = reactive(new Map());
 // Drop files here, or choose them, to add them to one folder of a project.
 // After Inspira UI's File Upload (MIT, see INSPIRA-UI-LICENSE).
 import { computed, ref } from "vue";
-import { UPLOAD_LIMIT, bytes, putFile } from "../files.js";
+import { UPLOAD_LIMIT, bytes, isPicture, putFile } from "../files.js";
+import { reducedMotion } from "../motion.js";
 import { play } from "../sound.js";
+import UploadPicture from "./UploadPicture.vue";
 
 const props = defineProps({
   project: { type: String, required: true },
@@ -26,6 +28,10 @@ const place = `${props.only ? "design" : "files"}/${props.project}`;
 kept.set(place, (kept.get(place) ?? []).filter((r) => r.state !== "done"));
 const rows = computed({ get: () => kept.get(place), set: (list) => kept.set(place, list) });
 let key = 0;
+const showing = ref(null); // the picture on the card
+const listed = computed(() => rows.value.filter((r) => r !== showing.value));
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+const kinds = props.only ? "Excalidraw, PNG, JPG or SVG" : "any kind of file";
 
 /** photo.png, photo-2.png, photo-3.png */
 const numbered = (name, n) => (n < 2 ? name : name.replace(/(\.[^.]*)?$/, (ending) => `-${n}${ending}`));
@@ -44,8 +50,13 @@ async function send(row) {
     for (let n = row.next; ; n += 1) {
       const name = numbered(row.file.name, n);
       try {
-        await putFile(props.project, { root: row.root, path: path(name) }, row.file);
-        Object.assign(row, { state: "done", name, note: "Added" });
+        row.began = performance.now();
+        await putFile(props.project, { root: row.root, path: path(name) }, row.file, (sent) => {
+          row.sent = sent;
+          row.speed = sent / Math.max(1, performance.now() - row.began) * 1000;
+        });
+        row.speed ||= row.file.size / Math.max(1, performance.now() - row.began) * 1000;
+        Object.assign(row, { state: "done", sent: row.file.size, name, note: "Added" });
         return { root: row.root, path: path(name) };
       } catch (error) {
         if (error.code !== 409 || row.next < 2 || n > 50) throw error;
@@ -56,17 +67,28 @@ async function send(row) {
     return null;
   }
 }
+/** Send a file. A picture develops on the card meanwhile, slowly enough to be seen. */
+async function present(row, count) {
+  if (!isPicture(row.name)) return send(row);
+  row.pace = reducedMotion() ? 0 : count > 1 ? 700 : 1700;
+  showing.value = row;
+  const [added] = await Promise.all([send(row), wait(row.pace)]);
+  if (!added && showing.value === row) showing.value = null; // the list says what went wrong
+  return added;
+}
 async function add(files) {
   const fresh = files.map((file) => {
     const wrong = props.only && !props.only(file.name) ? props.hint : file.size > UPLOAD_LIMIT ? `This file is over ${bytes(UPLOAD_LIMIT)}.` : "";
-    return reactive({ key: `${Date.now()}-${key++}`, file, name: file.name, next: 1, root: props.root, folder: props.folder, state: wrong ? "failed" : "busy", note: wrong || "Adding" });
+    return reactive({ key: `${Date.now()}-${key++}`, file, name: file.name, next: 1, root: props.root, folder: props.folder, state: wrong ? "failed" : "busy", note: wrong || "Adding", sent: 0, speed: 0 });
   });
   let finished = 0; // long lists drop their oldest finished rows
   rows.value = [...fresh, ...rows.value].filter((r) => r.state === "busy" || ++finished <= 30);
   const added = [];
   // One at a time, so many large files do not crowd each other out.
-  for (const row of fresh) if (row.state === "busy") added.push(await send(row));
+  for (const row of fresh) if (row.state === "busy") added.push(await present(row, fresh.length));
   finish(added.filter(Boolean), added.length === fresh.length && added.every(Boolean));
+  const last = showing.value;
+  if (last && fresh.includes(last)) wait(2200).then(() => { if (showing.value === last) showing.value = null; });
 }
 async function again(row) {
   const added = await send(row);
@@ -98,15 +120,20 @@ defineExpose({ take });
 
 <template>
   <div class="upload">
-    <button type="button" class="zone" :class="{ over }" @click="picker.click()" @dragenter.prevent="over = true" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent.stop="take($event.dataTransfer)">
-      <span class="squares" aria-hidden="true" />
-      <span class="tile" aria-hidden="true"><i /><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" /></svg></span>
-      <strong>{{ over ? "Let go to add" : "Drop files here, or choose them" }}</strong>
-      <span class="soft">Adds to {{ label }}</span>
-    </button>
+    <div class="card" :class="{ over }" @dragenter.prevent="over = true" @dragover.prevent="over = true" @dragleave="over = $event.currentTarget.contains($event.relatedTarget)" @drop.prevent.stop="take($event.dataTransfer)">
+      <Transition name="swap" mode="out-in">
+        <UploadPicture v-if="showing" :key="showing.key" :row="showing" :label="label" @unreadable="showing = null" />
+        <button v-else type="button" class="zone" @click="picker.click()">
+          <span class="tile" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15.5V4m0 0L7.5 8.5M12 4l4.5 4.5M4 14.5v3A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-3" /></svg></span>
+          <strong>{{ over ? "Let go to upload" : only ? "Drop an image to upload" : "Drop a file to upload" }}</strong>
+          <span class="soft">or <u>browse</u> · {{ kinds }}, up to {{ bytes(UPLOAD_LIMIT) }}</span>
+          <span class="soft">Adds to {{ label }}</span>
+        </button>
+      </Transition>
+    </div>
     <input ref="picker" type="file" multiple hidden @change="pick">
-    <TransitionGroup v-if="rows.length" name="row" tag="ul" aria-live="polite">
-      <li v-for="r in rows" :key="r.key" :class="r.state">
+    <TransitionGroup v-if="listed.length" name="row" tag="ul" aria-live="polite">
+      <li v-for="r in listed" :key="r.key" :class="r.state">
         <span class="name">{{ r.name }}</span><span v-if="r.file" class="soft num">{{ bytes(r.file.size) }}</span>
         <span class="note">{{ r.note }}<button v-if="r.state === 'taken'" type="button" @click="again(r)">Keep both</button></span>
         <b aria-hidden="true" />
@@ -117,15 +144,16 @@ defineExpose({ take });
 
 <style scoped>
 .upload { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.zone { position: relative; width: 100%; min-height: 220px; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 26px 20px; border-radius: 18px; overflow: hidden; border: 1px solid var(--line); background: light-dark(rgba(246, 234, 232, .78), rgba(5, 3, 4, .62)); transition: border-color .25s, background .25s; }
-.zone:hover, .zone:focus-visible, .over { border-color: light-dark(rgba(196, 22, 31, .51), rgba(229, 56, 63, .6)); } .zone:focus-visible { border-radius: 18px; } .over { background: light-dark(#e6cfcc, #1b0608); }
-.zone > * { pointer-events: none; } .zone > :not(.squares) { position: relative; }
-.squares { position: absolute; inset: 0; background: conic-gradient(from 90deg at 1px 1px, transparent 90deg, light-dark(rgba(65, 16, 16, .088), rgba(255, 228, 224, .07)) 0) 50% 50% / 34px 34px; mask-image: radial-gradient(ellipse at center, #000, transparent 72%); -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 72%); }
-.tile { width: 76px; height: 76px; margin-bottom: 18px; }
-.tile i { position: absolute; inset: 0; border: 1px dashed var(--red); border-radius: 14px; opacity: 0; transition: opacity .3s; }
-.tile svg { width: 100%; height: 100%; padding: 25px; border-radius: 14px; background: light-dark(#f6eae8, #1f1112); box-shadow: 0 12px 34px light-dark(rgba(87, 40, 38, .18), rgba(0, 0, 0, .55)); fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: translate .5s var(--spring); position: relative; display: block; }
-.zone:is(:hover, :focus-visible, .over) .tile i { opacity: 1; } .zone:is(:hover, :focus-visible, .over) .tile svg { translate: 13px -13px; }
-strong { font-weight: 500; font-size: 16px; } .zone .soft { font-size: 13.5px; overflow-wrap: anywhere; }
+.card { width: min(620px, 100%); margin: 0 auto; padding: 11px; border-radius: 30px; background: light-dark(#f6eae8, #150c0d); box-shadow: 0 1px 2px light-dark(rgba(87, 40, 38, .14), rgba(0, 0, 0, .5)), 0 26px 50px -18px light-dark(rgba(87, 40, 38, .32), rgba(0, 0, 0, .85)); transition: background .25s; }
+.zone, .card > :deep(.picture) { width: 100%; height: 330px; border-radius: 20px; }
+.zone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 20px; text-align: center; border: 1.5px dashed light-dark(#cfa9a5, #4d3436); background: radial-gradient(circle, light-dark(rgba(101, 48, 46, .2), rgba(255, 228, 224, .13)) .9px, transparent 1.2px) 50% 50% / 13px 13px light-dark(#f1e0dd, #0c0607); transition: border-color .25s, background-color .25s; }
+.zone:is(:hover, :focus-visible), .over .zone { border-color: var(--red); } .over .zone { background-color: light-dark(#ecd2ce, #1d080a); } .zone:focus-visible { border-radius: 20px; }
+.zone > * { pointer-events: none; }
+.tile { width: 58px; height: 58px; margin-bottom: 16px; padding: 17px; border-radius: 17px; background: light-dark(#fbf3f1, #221416); box-shadow: 0 1px 2px light-dark(rgba(87, 40, 38, .2), rgba(0, 0, 0, .6)), 0 8px 20px light-dark(rgba(87, 40, 38, .14), rgba(0, 0, 0, .5)); transition: translate .5s var(--spring); }
+.tile svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.zone:is(:hover, :focus-visible) .tile { translate: 0 -5px; } .over .tile { translate: 0 -9px; } .over .tile svg { stroke: var(--red); }
+strong { font-weight: 500; font-size: 17px; letter-spacing: -.02em; } .zone .soft { font-size: 13.5px; overflow-wrap: anywhere; } u { color: var(--ink); text-underline-offset: 3px; }
+.swap-enter-active, .swap-leave-active { transition: opacity .22s, scale .3s; } .swap-enter-from, .swap-leave-to { opacity: 0; scale: .985; }
 ul { display: grid; gap: 6px; max-height: 250px; overflow: auto; }
 li { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; padding: 10px 15px; border-radius: 14px; background: light-dark(#f6eae8, #120a0b); border: 1px solid var(--line); }
 .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } li .num { font-size: 12.5px; padding-top: 2px; }

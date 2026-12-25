@@ -1,8 +1,15 @@
-import { watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { remembered } from "./store.js";
 
-/** "dark" or "light", remembered in this browser. public/theme.js applies it before the first paint. */
-export const theme = remembered("theme", "dark");
+const system = matchMedia("(prefers-color-scheme: light)");
+const systemLight = ref(system.matches);
+system.addEventListener("change", (event) => { systemLight.value = event.matches; });
+
+/** "light", "dark" or "system", remembered in this browser. public/theme.js applies it before the first paint. */
+export const choice = remembered("theme", "dark");
+
+/** The theme on screen now: "light" or "dark". */
+export const theme = computed(() => (choice.value === "system" ? (systemLight.value ? "light" : "dark") : choice.value));
 
 /** The colour for the current theme, for canvases. Styles use light-dark() instead. */
 export const pick = (light, dark) => (theme.value === "light" ? light : dark);

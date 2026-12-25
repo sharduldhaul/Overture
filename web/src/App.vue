@@ -3,6 +3,7 @@ import FocusStack from "./components/FocusStack.vue";
 import MorphTabs from "./components/MorphTabs.vue";
 import QuickActions from "./components/QuickActions.vue";
 import SearchBar from "./components/SearchBar.vue";
+import ThemeButton from "./components/ThemeButton.vue";
 import { play, wake } from "./sound.js";
 import { sound, store } from "./store.js";
 
@@ -23,6 +24,7 @@ function toggleSound() {
     <RouterLink v-if="$route.name !== 'home'" to="/" class="mark" @click="play('go')">Overture</RouterLink>
     <MorphTabs v-if="$route.name !== 'home'" :tabs="TABS" class="tabs" />
     <SearchBar v-if="store.data" class="find" />
+    <ThemeButton />
     <button type="button" class="sound" :aria-pressed="sound" aria-label="Sound" :title="sound ? 'Sound on' : 'Sound off'" @click="toggleSound">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 10v4h3.5L12 18V6L7.5 10z" />
@@ -45,6 +47,7 @@ function toggleSound() {
 .bar { position: fixed; inset: 0 0 auto; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 16px 26px; pointer-events: none; }
 .bar:not(.home) { background: linear-gradient(light-dark(rgba(232, 209, 205, .94), rgba(5, 3, 4, .92)) 45%, transparent); padding-bottom: 34px; }
 .bar > * { pointer-events: auto; }
+.bar > button + button { margin-left: -6px; }
 .mark { font-weight: 500; font-size: 17px; letter-spacing: -.03em; }
 .tabs, .home .find { margin-left: auto; } .tabs { margin-right: 10px; }
 .sound { color: var(--soft); padding: 8px; line-height: 0; }
@@ -54,4 +57,6 @@ function toggleSound() {
 .page-enter-active, .page-leave-active { transition: opacity .22s, translate .22s; }
 .page-enter-from { opacity: 0; translate: 0 8px; } .page-leave-to { opacity: 0; }
 @media (max-width: 640px) { .bar { gap: 2px; padding: 12px 14px 12px 16px; } .tabs { margin-right: 2px; } .mark { font-size: 16px; } }
+/* Small phones have no room for every button beside the tabs. */
+@media (max-width: 440px) { .bar:not(.home) .sound { display: none; } }
 </style>

@@ -38,14 +38,15 @@ function set(value) {
 </template>
 
 <style scoped>
-.queue { position: fixed; z-index: 14; left: 170px; right: 408px; bottom: 26px; height: 44px; display: grid; align-items: center; font-size: 14px; }
+.queue { position: fixed; z-index: 14; left: 294px; right: 294px; bottom: 26px; height: 44px; display: grid; align-items: center; font-size: 14px; }
 .queue > * { grid-area: 1 / 1; }
 .hint { justify-self: center; display: flex; align-items: center; gap: 9px; padding: 8px 14px; color: var(--soft); transition: opacity .25s, translate .35s; }
 .hint i { width: 5px; height: 5px; border-radius: 50%; background: var(--red); }
 .shown .hint { opacity: 0; translate: 0 6px; pointer-events: none; }
 .window { overflow: hidden; animation: appear .4s ease-out; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
 .belt { display: flex; width: max-content; min-width: 200%; animation: drift linear infinite; }
-.belt:hover, .belt:focus-within { animation-play-state: paused; }
+/* It is only on screen while the pointer is over it, so pointing cannot pause it. Tabbing through does. */
+.belt:has(:focus-visible) { animation-play-state: paused; }
 .belt ul { display: flex; flex: 1 0 auto; justify-content: space-around; }
 .belt a { display: block; padding: 8px 20px; white-space: nowrap; transition: color .2s; } .belt a:hover { color: light-dark(#b5121b, #ff8d90); }
 .belt .soft { margin-right: 9px; }
